@@ -42,7 +42,7 @@ NodeTypes  1.19.0
 Rulesets   4.2.0
 ```
 
-The explicitly selectable **UNLOCKED** CodeMarkup candidate is `spec_sets/CW_CORE_v1.5.0.json` (CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.3.0). Existing immutable manifests remain preserved.
+The explicitly selectable **UNLOCKED** CodeMarkup candidate is `spec_sets/CW_CORE_v1.6.0.json` (CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.4.0); CW Core v1.4.0 remains the tooling default. Existing immutable manifests remain preserved.
 
 The manifest may pin each file with its Git blob SHA. This makes the selected interpretation content explicit and immutable.
 
@@ -89,9 +89,9 @@ Directory discovery is compatibility behavior, not semantic authority. Ambiguous
 
 ## CodeMarkup verification boundary
 
-CW Rulesets 4.3.0 specifies source comments as **metadata ONLY**, including tagged CP/MP region annotations and commented MP payloads. That Ruleset is currently **UNLOCKED** and is **not** the repository's default specification set.
+CW Rulesets 4.4.0 / CodeMarkup 1.1.0 specifies source comments as **metadata ONLY** and target-independent region selection. CP/MP is one Python adapter example; arbitrary registered targets are valid. The Ruleset is **UNLOCKED** and not the repository default.
 
-`cw_spec_lint.py` and `cw_validate.py` do **not** currently parse or validate Python CodeMarkup comment tokens, perform pruning, prove surviving target imports, or verify model-to-implementation correspondence. A general lint PASS for an explicitly selected v1.5.0 manifest is **not a CodeMarkup acceptance result**. Do not claim READY/LOCKED on that basis.
+`cw_spec_lint.py` and `cw_validate.py` do **not** currently parse or validate Python CodeMarkup comment tokens, perform pruning, prove surviving target imports, or verify model-to-implementation correspondence. A general lint PASS for an explicitly selected v1.6.0 manifest is **not a CodeMarkup acceptance result**. The standalone AIGMos Build Tool and its development validator/tests implement and verify CodeMarkup behavior; CW's general model validator is not a substitute. Do not claim READY/LOCKED on that basis.
 
 See [CodeMarkup contract](../docs/CODEMARKUP.md) for the exact accepted grammar, historical header-version boundary and acceptance matrix.
 

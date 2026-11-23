@@ -92,9 +92,9 @@ If two source files collapse to the same canonical `#LOGIC` identity, import fai
 
 ## Source comments and CodeMarkup (not yet implemented)
 
-CW's optional [CodeMarkup contract](../../docs/CODEMARKUP.md) defines **comments as metadata ONLY**. Source markers such as `# <AC.MP>` and commented MP payloads are never live Python in the unbuilt source; only an explicit versioned build transform may materialize selected payloads. The opt-in Ruleset is 4.3.0 under CW Core v1.5.0 (UNLOCKED).
+CW's optional [CodeMarkup contract](../../docs/CODEMARKUP.md) defines **comments as metadata ONLY**. Source markers such as `# <AC.MP>` and commented MP payloads are never live Python in the unbuilt source; only an explicit versioned build transform may materialize selected payloads. The opt-in target-agnostic CodeMarkup 1.1.0 Ruleset is 4.4.0 under CW Core v1.6.0 (UNLOCKED); CP/MP is only a Python adapter example. The standalone AIGMos Build Tool module constructs new target compositions, including from its own executing source composition, without mutating the original.
 
-**Current CIC behavior is unchanged.** CIC imports source as an opaque Asset and maps explicit implementation evidence, but does not yet parse CodeMarkup feature regions, activate MP payloads, physically prune CP/MP variants, check conditional direct dependencies, or verify emitted target code. No mapper pass, CW READY, or existing CIC release-check implies those capabilities.
+**Current CIC behavior is unchanged.** CIC imports source as an opaque Asset and maps explicit implementation evidence, but does not yet parse CodeMarkup feature regions, activate MP payloads, physically prune arbitrary registered target variants, check conditional direct dependencies, or verify emitted target code. No mapper pass, CW READY, or existing CIC release-check implies those capabilities.
 
 ## Structural dependencies
 

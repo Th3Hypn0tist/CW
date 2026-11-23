@@ -120,7 +120,7 @@ NodeTypes  1.19.0
 Rulesets   4.2.0
 ```
 
-The **CodeMarkup metadata/physical-pruning candidate** is the separate, explicit opt-in [`spec_sets/CW_CORE_v1.5.0.json`](spec_sets/CW_CORE_v1.5.0.json), pinning CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.3.0. **The candidate is UNLOCKED:** CodeMarkup parsing, source mapping and emitted Python validation are not yet implemented in current CW tooling. It is not the default.
+The **current CodeMarkup metadata/physical-pruning candidate** is the separate, explicit opt-in [`spec_sets/CW_CORE_v1.6.0.json`](spec_sets/CW_CORE_v1.6.0.json), pinning CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.4.0. **The candidate is UNLOCKED:** CodeMarkup parsing, source mapping and emitted Python validation are not yet implemented in current CW tooling. It is not the default.
 
 Historical immutable bundles are preserved under `spec_sets/` and `History/spec_sets/`; their pinned interpretation must never be silently rebound.
 
@@ -150,11 +150,11 @@ The core boundary is:
 
 ## CodeMarkup: comments are metadata ONLY
 
-The opt-in CodeMarkup Ruleset 1.0.0 specifies deterministic feature/CPython/MicroPython source-region selection. Source comments are **inert metadata**, even when an MP-region comment carries a code representation. Only a versioned build transformation may materialize that representation into generated Python. Raw Git checkout remains CPython-first, and excluded features are **physically removed** from emitted builds.
+The opt-in CodeMarkup **v1.1.0** Ruleset defines **target-agnostic** feature and source-region selection. CPython and MicroPython are one example target pair, **not** the CodeMarkup vocabulary or an upper limit. Any number of explicitly registered targets, including platform/hardware/runtime combinations, may be selected through a pinned target registry and language adapter.
 
-The original accepted pattern remains `# <AC.CP>` with active CP source plus `# <AC.MP>` with commented MP payload lines; `# prune: ["AC"]` selects one logical feature, not independent CP/MP modules.
+Source comments are **inert metadata**, including commented code representations such as Python `# <AC.MP>` payloads. Only a versioned adapter transformation may materialize selected metadata into generated source. Excluded target variants/features are **physically removed**; nothing is activated implicitly. A standalone **AIGMos Build Tool** module can construct a new composition from the system composition in which it runs without mutating its source.
 
-**Specification status:** The [CodeMarkup contract and examples](docs/CODEMARKUP.md) describe Rulesets 4.3.0 (UNLOCKED) and the explicitly selected CW Core v1.5.0 bundle. The current CIC importer, CW spec linter and CW model validator do **not** yet prove CodeMarkup transformation or target correctness. No new CCF primitive, NodeType or duplicate dependency registry is introduced.
+**Specification status:** [CodeMarkup contract and examples](docs/CODEMARKUP.md) describe Dependency Rules 4.4.0 (UNLOCKED) and opt-in CW Core v1.6.0. Existing CW Core v1.4.0 stays the tooling default. Build Tool implementation, adapter and target validation belong to AIGMos development; current CW/CIC validators do **not** assert CodeMarkup implementation compliance.
 
 ## Human-editable CW
 

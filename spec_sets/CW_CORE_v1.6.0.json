@@ -1,0 +1,37 @@
+{
+  "type": "cw_specification_set",
+  "id": "CW_CORE",
+  "name": "CW Core Specification Set",
+  "version": "1.6.0",
+  "immutable": true,
+  "ccf": {
+    "path": "../Canonical_Contract_Format_v2.6.0.json",
+    "git_blob_sha": "e6bc90a1d06542862296ff46ec3c8dc4dacb6fa0"
+  },
+  "nodetypes": {
+    "path": "../CanonicalWireframe_NodeTypes_v1.19.0.json",
+    "git_blob_sha": "773db9e7bb1cfb2a9cadfe02741d077b18817e38"
+  },
+  "rulesets": {
+    "path": "../CanonicalWireframe_Dependency_Rules_v4.4.0.json",
+    "git_blob_sha": "70524fa9c7e3c23fd0650dd0a5a317208b7e06a6"
+  },
+  "purpose": "Opt-in pinned target-agnostic CodeMarkup v1.1.0 candidate. Retain CCF 2.6.0 and NodeTypes 1.19.0; Dependency Rules v4.4.0 makes arbitrary registered targets possible, with CP/MP as adapter-only examples. Standalone AIGMos Build Tool is the implementation owner; external AIGMos validation pending.",
+  "rules": [
+    "The bundle selects interpretation authority explicitly; filenames and latest/current discovery are not semantic authority.",
+    "Importers produce CW canonical data only. Specification selection happens after import.",
+    "Changing the selected specification set changes an evaluation context and MUST NOT silently rewrite the canonical model.",
+    "A Comp is an immutable semantic evaluation bundle over compatible NodeTypes, Rulesets and interpretation context; it does not create another CW format or identity model.",
+    "Cross-Comp relations remain canonical Link Properties.",
+    "If specialized relation semantics are unavailable but canonical endpoints resolve, consumers may expose generic reference/navigation semantics without rewriting the Link.",
+    "Known semantic conflicts remain conflicts and are never hidden by fallback.",
+    "One truth. Many topologies.",
+    "Source CodeMarkup comments are inert metadata; selected MP payload may be materialized only by explicit versioned build transformation.",
+    "This 1.5.0 candidate is UNLOCKED and opt-in. Existing default CW Core 1.4.0 and all historical pinned bundles remain unchanged.",
+    "CodeMarkup compliance and emitted CP/MP target correctness are not established by current CW/CIC validator passes.",
+    "CodeMarkup target cardinality and identity are determined by the pinned target registry, never a universal CP/MP-only restriction.",
+    "Standalone AIGMos Build Tool derives a new immutable target composition from a selected source composition, which may be the system in which Build Tool is running.",
+    "Historical pinned CW Core v1.5.0 and CodeMarkup v1.0.0 remain unchanged; 1.6.0 is a distinct opt-in UNLOCKED candidate."
+  ],
+  "status": "unlocked"
+}
