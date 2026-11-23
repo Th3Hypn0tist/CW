@@ -1,0 +1,2393 @@
+{
+  "id": "CW_RULESETS",
+  "name": "CanonicalWireframe Dependency Rules",
+  "version": "4.3.0",
+  "ccf_ref": "CANONICAL_CONTRACT_FORMAT",
+  "nodetypes_ref": "CW_NODETYPES",
+  "purpose": "Define how canonical CW Nodes and their contents are read at code level. RULESET_NODE governs the Node root; Property and Link Rulesets govern semantic contents. The selected immutable specification set may replace the NodeTypes and Rulesets registries without changing the CW import format. Add explicit interpretation-capability resolution so specialized relation semantics may degrade to generic reference/navigation without rewriting canonical Link truth. This revision specifies source CodeMarkup as versioned metadata for deterministic physical feature/target pruning; it does not claim that current CIC or validators implement these rules.",
+  "principles": [
+    "Canonical CCF structure remains authoritative.",
+    "RULESET_NODE governs the Node itself from the Entity root. It is not a Property wrapper.",
+    "Every Node is interpreted through the same RULESET_NODE; Entity.entity_type_ref selects a NodeType and that NodeType declares which semantic sections are available.",
+    "NodeTypes define what exists to present. Rulesets define how it is read. Renderers define how it is shown.",
+    "StructureTree provides hierarchical navigation. Canonical Links provide relational navigation. Both navigate the same canonical Nodes.",
+    "Generic Links require no registered relation vocabulary: the explicit relation label is read and preserved exactly.",
+    "For RULESET_LINK, a link_type_ref beginning with # is a canonical topology identity reference and MUST resolve as canonical identity; a link_type_ref without # is a literal open relation name and MUST be preserved without identity inference.",
+    "A topology identity Link expresses only parent/child hierarchy inside that selected topology. It does not imply dependency, causality, ownership, authority, containment or implementation semantics.",
+    "Specialized Link Rulesets are optional and add semantics only when more than generic relation navigation is required.",
+    "Contract members and implementation-side contract affiliation are distinct claims and MUST NOT be collapsed into one authority.",
+    "Required Links are interpreted by RULESET_NODE and do not require a dedicated Link Ruleset for their relation label.",
+    "Function semantics, logic primitives, Event semantics and causal semantics are Ruleset authority.",
+    "No semantics are inferred from filenames, extensions, paths, StructureTree addresses, geometry, color or visual appearance.",
+    "Importers emit CW canonical data only. Alternate NodeTypes/Rulesets such as UML are selected after import and never create a parallel import format.",
+    "The same CW canonical model may be evaluated under another compatible immutable specification set without rewriting canonical truth.",
+    "UNRESOLVED != INVALID.",
+    "One truth. Many topologies. No duplicate truth.",
+    "Entity identity is model-global; Property identity is owner-local.",
+    "Bare Property ids resolve only inside an explicitly known owner Entity; cross-Entity Property addresses use {entity_ref, property_ref}.",
+    "Function input/output and structured Function logic references are owner-local.",
+    "Function-to-Function invocation may occur only when both Functions have the same owning Entity.",
+    "Cross-Entity behavioral invocation is Event-mediated: Function -> event_cause -> Event -> event_handler -> Function.",
+    "An event_handler Event and handler Function MUST have the same owning Entity.",
+    "Comps are immutable semantic evaluation bundles over CW NodeTypes, Rulesets and interpretation context; they do not create another canonical format or identity model.",
+    "Cross-Comp relations remain canonical Link Properties.",
+    "When specialized relation semantics are unavailable but both endpoint identities resolve, interpretation may degrade to generic reference/navigation while preserving the original Link Property unchanged.",
+    "Reference degradation never rewrites ruleset_ref, link_type_ref, endpoints, owner or explicit Link properties and never invents specialized meaning.",
+    "If endpoint identity itself is unresolved, the Link remains unresolved; identity failure is not successful reference degradation.",
+    "Known semantic conflicts are explicit conflicts and MUST NOT be hidden by fallback.",
+    "Source-code comments in a CodeMarkup-enabled source are metadata ONLY; a source comment never executes in the raw source.",
+    "CodeMarkup metadata MAY carry a commented source-code representation that is materialized into executable source only through an explicit versioned build transformation.",
+    "CodeMarkup markers and their payloads do not create canonical identity, Links, Function logic or implementation-correspondence claims by themselves.",
+    "CodeMarkup feature selection and target variants are deterministic build inputs; unselected bodies are physically removed, not hidden behind runtime switches."
+  ],
+  "node_ruleset": {
+    "id": "RULESET_NODE",
+    "scope": "Entity",
+    "root": "Entity",
+    "applies_to": "every canonical Node/Entity",
+    "nodetype_selector": "Entity.entity_type_ref",
+    "nodetype_registry_ref": "CW_NODETYPES",
+    "common_fields": [
+      "id",
+      "name",
+      "entity_type_ref",
+      "status",
+      "properties"
+    ],
+    "section_source": "effective NodeType.sections",
+    "section_readers": {
+      "links": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "link",
+        "reader": "Property.ruleset_ref"
+      },
+      "functions": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "function",
+        "reader": "Property.ruleset_ref"
+      },
+      "events": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "event",
+        "reader": "Property.ruleset_ref"
+      },
+      "effects": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "effect",
+        "reader": "Property.ruleset_ref"
+      },
+      "data": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "data",
+        "reader": "Property.ruleset_ref"
+      },
+      "representation": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "file",
+        "reader": "Property.ruleset_ref"
+      },
+      "api": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "api",
+        "reader": "Property.ruleset_ref"
+      },
+      "mounts": {
+        "kind": "property_group",
+        "source": "Entity.properties",
+        "property_type_ref": "mount",
+        "reader": "Property.ruleset_ref"
+      },
+      "required_links": {
+        "kind": "entity_field",
+        "source": "Entity.required_links",
+        "field": "required_links",
+        "required": true,
+        "empty_allowed": true,
+        "reader": "required_link_schema"
+      },
+      "members": {
+        "kind": "entity_field",
+        "source": "Entity.members",
+        "field": "members",
+        "required": true,
+        "empty_allowed": true,
+        "reader": "member_ref_schema"
+      }
+    },
+    "required_link_schema": {
+      "required": [
+        "id",
+        "link_type_ref",
+        "self_endpoint",
+        "min"
+      ],
+      "optional": [
+        "max",
+        "other_endpoint",
+        "description"
+      ],
+      "fields": {
+        "id": "string",
+        "link_type_ref": "string",
+        "self_endpoint": "parent_ref|child_ref",
+        "min": "non_negative_integer",
+        "max": "non_negative_integer|null",
+        "other_endpoint": "endpoint_constraint|null",
+        "description": "string"
+      },
+      "semantics": {
+        "id": "Stable requirement identity local to the requiring Node.",
+        "link_type_ref": "Explicit required relation label. The label need not resolve a dedicated Link Ruleset.",
+        "self_endpoint": "Which generic Link endpoint the requiring Node must occupy.",
+        "other_endpoint": "Optional opposite-endpoint compatibility constraint."
+      }
+    },
+    "member_ref_schema": {
+      "shape": "array<canonical_ref>",
+      "allowed_canonical_kinds": [
+        "Entity",
+        "Property"
+      ],
+      "duplicate_refs": "invalid_model",
+      "meaning": "Explicit declared membership of canonical identities in the containing Contract Node scope.",
+      "semantics": [
+        "CTRCT.members is normative declared contract scope.",
+        "Membership does not recursively imply that every implementation-detail FILE is a declared member.",
+        "Implementation-side affiliation is expressed independently through contract_affiliation Links."
+      ]
+    },
+    "section_semantics": [
+      "A NodeType section declares what is available in the Node projection; RULESET_NODE.section_readers defines how that section is obtained from canonical CW.",
+      "property_group sections exist as projections even when no matching Properties exist; an empty group is still a present section.",
+      "entity_field sections marked required must exist in canonical Node data; missing required entity_field section is UNREADY unless malformed data makes it INVALID.",
+      "Sections not declared by the effective NodeType are not part of that NodeType projection and MUST NOT be invented by a renderer."
+    ],
+    "common_validation": [
+      "Entity.entity_type_ref resolves exactly one NodeType in the selected specification set.",
+      "Every declared section id resolves exactly one section reader.",
+      "Every canonical Property ruleset_ref resolves exactly one Ruleset in the selected specification set and is compatible with Property.property_type_ref.",
+      "Canonical references are resolved without semantic guessing."
+    ]
+  },
+  "shared_value_types": {
+    "required_link_ref": {
+      "required": [
+        "entity_ref",
+        "required_link_id"
+      ],
+      "fields": {
+        "entity_ref": "canonical_entity_ref",
+        "required_link_id": "string"
+      },
+      "meaning": "Explicitly binds one canonical Link Property to one concrete Required Link instance on one Node.",
+      "requirement_identity": "entity_ref + required_link_id",
+      "one_link_one_requirement": true
+    },
+    "function_logic": {
+      "required": [
+        "primitive_set_ref",
+        "body"
+      ],
+      "optional": [
+        "representations"
+      ],
+      "fields": {
+        "primitive_set_ref": "local_logic_primitive_set_ref",
+        "body": "array<logic_statement>",
+        "representations": "array<logic_representation>"
+      },
+      "meaning": "Structured language-independent normalized Function behavior."
+    },
+    "property_address": {
+      "required": [
+        "entity_ref",
+        "property_ref"
+      ],
+      "fields": {
+        "entity_ref": "canonical_entity_ref",
+        "property_ref": "string"
+      },
+      "meaning": "Explicit address of one Property outside an already-known owner scope."
+    }
+  },
+  "logic_primitive_sets": [
+    {
+      "id": "CW_LOGIC_PRIMITIVES",
+      "version": "1.0.0",
+      "role": "language_independent_normalized_function_logic",
+      "scope": "Function.logic",
+      "representation_independent": true,
+      "ordered_fields": [
+        "Function.logic.body",
+        "if.then",
+        "if.else",
+        "while.body",
+        "loop.body"
+      ],
+      "value_forms": {
+        "canonical_ref": {
+          "shape": {
+            "ref": "canonical_ref"
+          },
+          "meaning": "Explicit canonical Entity/Property reference."
+        },
+        "local_ref": {
+          "shape": {
+            "local_ref": "string"
+          },
+          "meaning": "Function.logic-local symbol.",
+          "scope": "containing Function.logic"
+        },
+        "literal": {
+          "shape": {
+            "literal": "inert_semantic_value"
+          },
+          "meaning": "Inline inert literal value."
+        },
+        "expression": {
+          "shape": "one expression-class primitive object from this primitive set",
+          "meaning": "Nested language-independent logic expression."
+        }
+      },
+      "primitives": [
+        {
+          "op": "read",
+          "class": "expression",
+          "category": "data",
+          "required": [
+            "op",
+            "source"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "source": "logic_value"
+          },
+          "semantics": "Read/evaluate a referenced value without declaring mutation.",
+          "reference_constraints": {
+            "canonical source refs": {
+              "allowed_canonical_kinds": [
+                "Property"
+              ],
+              "allowed_property_type_refs": [
+                "data"
+              ]
+            }
+          }
+        },
+        {
+          "op": "write",
+          "class": "statement",
+          "category": "data",
+          "required": [
+            "op",
+            "target",
+            "value"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "target": "canonical_ref",
+            "value": "logic_value"
+          },
+          "semantics": "Write/replace the modeled value of an explicit canonical Data Property.",
+          "reference_constraints": {
+            "target": {
+              "allowed_canonical_kinds": [
+                "Property"
+              ],
+              "allowed_property_type_refs": [
+                "data"
+              ]
+            }
+          }
+        },
+        {
+          "op": "assign",
+          "class": "statement",
+          "category": "data",
+          "required": [
+            "op",
+            "target",
+            "value"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "target": "local_ref",
+            "value": "logic_value"
+          },
+          "semantics": "Assign a value to a Function.logic-local symbol."
+        },
+        {
+          "op": "call",
+          "class": "statement",
+          "category": "invocation",
+          "required": [
+            "op",
+            "call_ref"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "call_ref": "canonical_ref"
+          },
+          "semantics": "Invoke the explicit canonical function_call Link identified by call_ref.",
+          "reference_constraints": {
+            "call_ref": {
+              "allowed_canonical_kinds": [
+                "Property"
+              ],
+              "allowed_property_type_refs": [
+                "link"
+              ],
+              "required_link_type_ref": "function_call"
+            }
+          }
+        },
+        {
+          "op": "return",
+          "class": "statement",
+          "category": "invocation",
+          "required": [
+            "op"
+          ],
+          "optional": [
+            "value"
+          ],
+          "fields": {
+            "op": "string",
+            "value": "logic_value"
+          },
+          "semantics": "Return from the containing Function logic."
+        },
+        {
+          "op": "if",
+          "class": "statement",
+          "category": "control",
+          "required": [
+            "op",
+            "condition",
+            "then"
+          ],
+          "optional": [
+            "else"
+          ],
+          "fields": {
+            "op": "string",
+            "condition": "logic_value",
+            "then": "array<logic_statement>",
+            "else": "array<logic_statement>"
+          },
+          "ordered": {
+            "then": true,
+            "else": true
+          },
+          "semantics": "Evaluate condition once and execute the selected modeled branch."
+        },
+        {
+          "op": "while",
+          "class": "statement",
+          "category": "control",
+          "required": [
+            "op",
+            "condition",
+            "body"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "condition": "logic_value",
+            "body": "array<logic_statement>"
+          },
+          "ordered": {
+            "body": true
+          },
+          "semantics": "Evaluate condition before each modeled iteration; repeat body while true."
+        },
+        {
+          "op": "loop",
+          "class": "statement",
+          "category": "control",
+          "required": [
+            "op",
+            "body"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "body": "array<logic_statement>"
+          },
+          "ordered": {
+            "body": true
+          },
+          "semantics": "Represent an unconditional/generic repeated body without asserting runtime iteration count."
+        },
+        {
+          "op": "and",
+          "class": "expression",
+          "category": "boolean",
+          "required": [
+            "op",
+            "args"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "args": "array<logic_value>",
+            "min_args": 2
+          },
+          "args_ordered": false,
+          "semantics": "Boolean conjunction."
+        },
+        {
+          "op": "or",
+          "class": "expression",
+          "category": "boolean",
+          "required": [
+            "op",
+            "args"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "args": "array<logic_value>",
+            "min_args": 2
+          },
+          "args_ordered": false,
+          "semantics": "Boolean inclusive disjunction."
+        },
+        {
+          "op": "xor",
+          "class": "expression",
+          "category": "boolean",
+          "required": [
+            "op",
+            "args"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "args": "array<logic_value>",
+            "min_args": 2
+          },
+          "args_ordered": false,
+          "semantics": "Boolean exclusive disjunction; true for an odd number of true args."
+        },
+        {
+          "op": "not",
+          "class": "expression",
+          "category": "boolean",
+          "required": [
+            "op",
+            "arg"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "arg": "logic_value"
+          },
+          "semantics": "Boolean negation."
+        },
+        {
+          "op": "eq",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Equality comparison."
+        },
+        {
+          "op": "ne",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Inequality comparison."
+        },
+        {
+          "op": "lt",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Strict less-than comparison."
+        },
+        {
+          "op": "lte",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Less-than-or-equal comparison."
+        },
+        {
+          "op": "gt",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Strict greater-than comparison."
+        },
+        {
+          "op": "gte",
+          "class": "expression",
+          "category": "comparison",
+          "required": [
+            "op",
+            "left",
+            "right"
+          ],
+          "optional": [],
+          "fields": {
+            "op": "string",
+            "left": "logic_value",
+            "right": "logic_value"
+          },
+          "semantics": "Greater-than-or-equal comparison."
+        }
+      ],
+      "rules": [
+        "Primitive op resolves exactly once inside the selected primitive set.",
+        "Function.logic.body and nested control bodies are ordered.",
+        "Boolean and/or/xor args are unordered; comparison left/right are directional.",
+        "call_ref resolves a canonical function_call Link whose caller endpoint is the containing Function.",
+        "Optional source representations never become canonical logic authority."
+      ]
+    }
+  ],
+  "flow_patterns": [
+    {
+      "id": "static",
+      "name": "Static",
+      "legs": []
+    },
+    {
+      "id": "one_way",
+      "name": "One Way",
+      "legs": [
+        {
+          "phase": "transfer",
+          "direction": "parent_ref_to_child_ref"
+        }
+      ]
+    },
+    {
+      "id": "request_reply",
+      "name": "Request Reply",
+      "legs": [
+        {
+          "phase": "request",
+          "direction": "child_ref_to_parent_ref"
+        },
+        {
+          "phase": "reply",
+          "direction": "parent_ref_to_child_ref"
+        }
+      ]
+    },
+    {
+      "id": "call_return",
+      "name": "Call Return",
+      "legs": [
+        {
+          "phase": "call",
+          "direction": "parent_ref_to_child_ref"
+        },
+        {
+          "phase": "return",
+          "direction": "child_ref_to_parent_ref"
+        }
+      ]
+    },
+    {
+      "id": "continuous",
+      "name": "Continuous",
+      "legs": [
+        {
+          "phase": "stream",
+          "direction": "parent_ref_to_child_ref",
+          "continuous": true
+        }
+      ]
+    }
+  ],
+  "property_rulesets": [
+    {
+      "id": "RULESET_MOUNT",
+      "property_type_ref": "mount",
+      "value_schema": {
+        "required": [
+          "mount_type_ref",
+          "target_ref",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "mount_type_ref": "string",
+          "target_ref": "canonical_or_external_ref",
+          "properties": "object"
+        }
+      },
+      "reference_constraints": {
+        "target_ref": {
+          "policy": "broad_by_design",
+          "allowed_reference_classes": [
+            "canonical_identity_ref",
+            "external_ref"
+          ]
+        }
+      }
+    },
+    {
+      "id": "RULESET_EVENT",
+      "property_type_ref": "event",
+      "value_schema": {
+        "required": [
+          "event_type_ref",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "event_type_ref": "string",
+          "properties": "object"
+        }
+      }
+    },
+    {
+      "id": "RULESET_EFFECT",
+      "property_type_ref": "effect",
+      "value_schema": {
+        "required": [
+          "effect_type_ref",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "effect_type_ref": "string",
+          "properties": "object"
+        }
+      }
+    },
+    {
+      "id": "RULESET_DATA",
+      "property_type_ref": "data",
+      "value_schema": {
+        "required": [
+          "data_type_ref",
+          "value",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "data_type_ref": "string",
+          "value": "inert_semantic_value",
+          "properties": "object"
+        }
+      }
+    },
+    {
+      "id": "RULESET_FUNCTION",
+      "property_type_ref": "function",
+      "value_schema": {
+        "required": [
+          "function_type_ref",
+          "properties"
+        ],
+        "optional": [
+          "input_refs",
+          "output_refs",
+          "logic"
+        ],
+        "fields": {
+          "function_type_ref": "string",
+          "properties": "object",
+          "input_refs": "array<local_property_ref>",
+          "output_refs": "array<local_property_ref>",
+          "logic": "function_logic"
+        }
+      },
+      "reference_constraints": {
+        "input_refs": {
+          "policy": "owner_local",
+          "allowed_canonical_kinds": [
+            "Property"
+          ],
+          "owner": "containing Function owner Entity"
+        },
+        "output_refs": {
+          "policy": "owner_local",
+          "allowed_canonical_kinds": [
+            "Property"
+          ],
+          "owner": "containing Function owner Entity"
+        }
+      },
+      "logic_schema": {
+        "required": [
+          "primitive_set_ref",
+          "body"
+        ],
+        "optional": [
+          "representations"
+        ],
+        "fields": {
+          "primitive_set_ref": "local_logic_primitive_set_ref",
+          "body": "array<logic_statement>",
+          "representations": "array<logic_representation>"
+        },
+        "ordered": {
+          "body": true
+        },
+        "representation_item_schema": {
+          "required": [
+            "representation_ref",
+            "source"
+          ],
+          "optional": [],
+          "fields": {
+            "representation_ref": "string",
+            "source": "string"
+          }
+        }
+      },
+      "logic_semantics": {
+        "role": "canonical_normalized_functional_behavior",
+        "primitive_authority": "Function.logic.primitive_set_ref + Function.logic.body",
+        "representation_vocabulary": "open",
+        "representation_examples": [
+          "python",
+          "javascript",
+          "sql",
+          "hgi"
+        ],
+        "representations_are_canonical_authority": false,
+        "parse_representation_to_invent_missing_semantics": false,
+        "runtime_execution_claim": false,
+        "implementation_correspondence_claim": false
+      },
+      "scope_rule": "Function input_refs/output_refs MUST resolve only inside the Entity that owns the Function Property."
+    },
+    {
+      "id": "RULESET_FILE",
+      "property_type_ref": "file",
+      "value_schema": {
+        "required": [
+          "filename",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "filename": "string",
+          "properties": "object"
+        }
+      },
+      "rule": "filename identifies a physical representation; extension and path are not canonical semantic authority."
+    },
+    {
+      "id": "RULESET_API",
+      "property_type_ref": "api",
+      "value_schema": {
+        "required": [
+          "api_type_ref",
+          "input_refs",
+          "output_refs",
+          "properties"
+        ],
+        "optional": [
+          "endpoint"
+        ],
+        "fields": {
+          "api_type_ref": "string",
+          "input_refs": "array<canonical_ref>",
+          "output_refs": "array<canonical_ref>",
+          "endpoint": "string",
+          "properties": "object"
+        }
+      },
+      "reference_constraints": {
+        "input_refs": {
+          "policy": "constrained",
+          "allowed_reference_class": "canonical_identity_ref",
+          "allowed_canonical_kinds": [
+            "Entity"
+          ],
+          "allowed_nodetype_refs": [
+            "input",
+            "user_input",
+            "file_input",
+            "stream_input"
+          ],
+          "nodetype_matching": "exact_or_inherits_from"
+        },
+        "output_refs": {
+          "policy": "constrained",
+          "allowed_reference_class": "canonical_identity_ref",
+          "allowed_canonical_kinds": [
+            "Entity"
+          ],
+          "allowed_nodetype_refs": [
+            "output",
+            "user_output",
+            "file_output",
+            "stream_output",
+            "derived_output"
+          ],
+          "nodetype_matching": "exact_or_inherits_from"
+        }
+      }
+    }
+  ],
+  "link_rulesets": [
+    {
+      "id": "RULESET_LINK",
+      "property_type_ref": "link",
+      "link_type_ref": "*",
+      "relation_policy": "open",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "parent",
+        "child_ref": "child"
+      },
+      "navigation": {
+        "enabled": true,
+        "relation_source": "value.link_type_ref",
+        "bidirectional_lookup": true
+      },
+      "relation_resolution": {
+        "canonical_topology_ref": {
+          "match": "link_type_ref starts with #",
+          "resolution": "single canonical identity namespace",
+          "target_kind": "Entity",
+          "target_nodetype_ref": "topology_entity",
+          "meaning": "The resolved Entity identity selects the topology in which parent_ref -> child_ref is a hierarchy edge."
+        },
+        "literal_relation": {
+          "match": "link_type_ref does not start with #",
+          "resolution": "none",
+          "meaning": "Preserve the exact literal relation name. Prefix-looking text such as ABS:Runtime:dependency does not become a canonical identity reference."
+        }
+      },
+      "rule": "Generic Link reads and preserves the explicit relation selector and endpoints. A leading # selects a canonical topology identity; without # the selector remains a literal open relation name. No additional semantics are inferred."
+    },
+    {
+      "id": "RULESET_LINK_DEPENDENCY",
+      "property_type_ref": "link",
+      "link_type_ref": "dependency",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "dependency_target",
+        "child_ref": "dependent"
+      },
+      "property_owner": "dependent",
+      "unresolved_impact": {
+        "from_role": "dependency_target",
+        "to_role": "dependent"
+      }
+    },
+    {
+      "id": "RULESET_LINK_OWNERSHIP",
+      "property_type_ref": "link",
+      "link_type_ref": "ownership",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "owner",
+        "child_ref": "owned"
+      },
+      "property_owner": "owned",
+      "unresolved_impact": {
+        "from_role": "owner",
+        "to_role": "owned"
+      },
+      "constraints": [
+        "Each owned endpoint may have zero or one active ownership owner."
+      ]
+    },
+    {
+      "id": "RULESET_LINK_AUTHORITY",
+      "property_type_ref": "link",
+      "link_type_ref": "authority",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "authority",
+        "child_ref": "governed"
+      },
+      "property_owner": "governed",
+      "unresolved_impact": {
+        "from_role": "authority",
+        "to_role": "governed"
+      }
+    },
+    {
+      "id": "RULESET_LINK_CONTAINMENT",
+      "property_type_ref": "link",
+      "link_type_ref": "containment",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "container",
+        "child_ref": "contained"
+      },
+      "property_owner": "contained",
+      "unresolved_impact": {
+        "from_role": "container",
+        "to_role": "contained"
+      }
+    },
+    {
+      "id": "RULESET_LINK_ARCHITECTURE_PARENT",
+      "property_type_ref": "link",
+      "link_type_ref": "architecture_parent",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "architecture_parent",
+        "child_ref": "architecture_child"
+      },
+      "property_owner": "architecture_child",
+      "unresolved_impact": {
+        "from_role": "architecture_parent",
+        "to_role": "architecture_child"
+      }
+    },
+    {
+      "id": "RULESET_LINK_BOUNDARY_OUTPUT",
+      "property_type_ref": "link",
+      "link_type_ref": "boundary_output",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "internal_binding",
+        "child_ref": "output_boundary"
+      },
+      "property_owner": "output_boundary",
+      "endpoint_constraints": {
+        "child_ref": [
+          "entity_nodetype:output"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "static"
+      },
+      "unresolved_impact": {
+        "from_role": "internal_binding",
+        "to_role": "output_boundary"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_CAUSE",
+      "property_type_ref": "link",
+      "link_type_ref": "event_cause",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "cause_source",
+        "child_ref": "event"
+      },
+      "property_owner": "cause_source",
+      "endpoint_constraints": {
+        "child_ref": [
+          "property:event"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "static"
+      },
+      "unresolved_impact": {
+        "from_role": "cause_source",
+        "to_role": "event"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "cause_source",
+        "consumer_role": "event"
+      },
+      "owner_rule": "The event_cause Link Property is declared by the Entity that owns parent_ref/cause_source. This keeps Function emit cause_ref owner-local while child_ref may address an Event in another Entity."
+    },
+    {
+      "id": "RULESET_LINK_EVENT_READ",
+      "property_type_ref": "link",
+      "link_type_ref": "event_read",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "observed_source",
+        "child_ref": "event"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "child_ref": [
+          "property:event"
+        ]
+      },
+      "flow": {
+        "resolver": "parent_owner_nodetype",
+        "nodetype_matching": "exact_or_inherits_from",
+        "cases": [
+          {
+            "parent_owner_nodetype_ref": "static_file",
+            "pattern_ref": "one_way"
+          },
+          {
+            "parent_owner_nodetype_ref": "database",
+            "pattern_ref": "request_reply"
+          },
+          {
+            "parent_owner_nodetype_ref": "api",
+            "pattern_ref": "request_reply"
+          },
+          {
+            "parent_owner_nodetype_ref": "stream_input",
+            "pattern_ref": "continuous"
+          }
+        ],
+        "no_match": "unready"
+      },
+      "unresolved_impact": {
+        "from_role": "observed_source",
+        "to_role": "event"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "observed_source",
+        "consumer_role": "event"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_INPUT",
+      "property_type_ref": "link",
+      "link_type_ref": "event_input",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "input_source",
+        "child_ref": "event"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "child_ref": [
+          "property:event"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "one_way"
+      },
+      "unresolved_impact": {
+        "from_role": "input_source",
+        "to_role": "event"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "input_source",
+        "consumer_role": "event"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_OUTPUT",
+      "property_type_ref": "link",
+      "link_type_ref": "event_output",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "event",
+        "child_ref": "output_target"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "property:event"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "one_way"
+      },
+      "unresolved_impact": {
+        "from_role": "event",
+        "to_role": "output_target"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "event",
+        "consumer_role": "output_target"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_EFFECT",
+      "property_type_ref": "link",
+      "link_type_ref": "event_effect",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "event",
+        "child_ref": "effect"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "property:event"
+        ],
+        "child_ref": [
+          "property:effect"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "one_way"
+      },
+      "unresolved_impact": {
+        "from_role": "event",
+        "to_role": "effect"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "event",
+        "consumer_role": "effect"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_CONDITION",
+      "property_type_ref": "link",
+      "link_type_ref": "event_condition",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "condition_source",
+        "child_ref": "event"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "child_ref": [
+          "property:event"
+        ]
+      },
+      "unresolved_impact": {
+        "from_role": "condition_source",
+        "to_role": "event"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "condition_source",
+        "consumer_role": "event"
+      }
+    },
+    {
+      "id": "RULESET_LINK_EVENT_HANDLER",
+      "property_type_ref": "link",
+      "link_type_ref": "event_handler",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "event",
+        "child_ref": "handler_function"
+      },
+      "property_owner": "event",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "property:event"
+        ],
+        "child_ref": [
+          "property:function"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "static"
+      },
+      "unresolved_impact": {
+        "from_role": "handler_function",
+        "to_role": "event"
+      },
+      "implementation_semantics": {
+        "meaning": "child Function explicitly implements parent Event",
+        "inference_from_name_or_code_proximity": false
+      },
+      "scope_constraints": [
+        "The Event parent_ref and Function child_ref MUST have the same canonical owning Entity."
+      ]
+    },
+    {
+      "id": "RULESET_LINK_FUNCTION_CALL",
+      "property_type_ref": "link",
+      "link_type_ref": "function_call",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "input_refs",
+          "output_refs",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null",
+          "input_refs": "array<canonical_ref>",
+          "output_refs": "array<canonical_ref>"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "caller_function",
+        "child_ref": "called_function"
+      },
+      "property_owner": "caller_function",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "property:function"
+        ],
+        "child_ref": [
+          "property:function"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "call_return"
+      },
+      "unresolved_impact": {
+        "from_role": "called_function",
+        "to_role": "caller_function"
+      },
+      "reference_constraints": {
+        "input_refs": {
+          "policy": "owner_local",
+          "allowed_canonical_kinds": [
+            "Property"
+          ],
+          "allowed_property_type_refs": [
+            "data"
+          ],
+          "owner": "caller Function owner Entity"
+        },
+        "output_refs": {
+          "policy": "owner_local",
+          "allowed_canonical_kinds": [
+            "Property"
+          ],
+          "allowed_property_type_refs": [
+            "data"
+          ],
+          "owner": "caller Function owner Entity"
+        }
+      },
+      "dependency_derivation": {
+        "dependency_forming": false,
+        "reason": "Cross-Entity function_call is forbidden; same-owner calls do not derive Entity-level dependency."
+      },
+      "call_semantics": {
+        "one_link_per_modeled_call_site": true,
+        "runtime_execution_claim": false,
+        "control_flow_order_claim": false
+      },
+      "scope_constraints": [
+        "caller_function and called_function MUST have the same canonical owning Entity."
+      ]
+    },
+    {
+      "id": "RULESET_LINK_EFFECT_TARGET",
+      "property_type_ref": "link",
+      "link_type_ref": "effect_target",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "effect",
+        "child_ref": "effect_target"
+      },
+      "property_owner": "effect",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "property:effect"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "one_way"
+      },
+      "unresolved_impact": {
+        "from_role": "effect",
+        "to_role": "effect_target"
+      },
+      "dependency_derivation": {
+        "dependency_forming": true,
+        "cross_owner_only": true,
+        "used_role": "effect",
+        "consumer_role": "effect_target"
+      }
+    },
+    {
+      "id": "RULESET_LINK_BINDING_CONSUME",
+      "property_type_ref": "link",
+      "link_type_ref": "binding_consume",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [
+          "required_link_ref"
+        ],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object",
+          "required_link_ref": "required_link_ref|null"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "binding",
+        "child_ref": "binding_consumer"
+      },
+      "property_owner": "binding_consumer",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "entity_nodetype:binding"
+        ],
+        "child_ref": [
+          "entity_nodetype:output"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "static"
+      },
+      "unresolved_impact": {
+        "from_role": "binding",
+        "to_role": "binding_consumer"
+      },
+      "scope_constraints": [
+        "Binding and consuming Output belong to the same Abstraction semantic source."
+      ],
+      "transported_semantics": {
+        "type_signature": "derived from Binding resolved source semantics",
+        "copied_type_field_forbidden": true
+      }
+    },
+    {
+      "id": "RULESET_LINK_CONTRACT_AFFILIATION",
+      "property_type_ref": "link",
+      "link_type_ref": "contract_affiliation",
+      "relation_policy": "fixed",
+      "value_schema": {
+        "required": [
+          "link_type_ref",
+          "parent_ref",
+          "child_ref",
+          "properties"
+        ],
+        "optional": [],
+        "fields": {
+          "link_type_ref": "string",
+          "parent_ref": "canonical_ref",
+          "child_ref": "canonical_ref",
+          "properties": "object"
+        }
+      },
+      "semantic_roles": {
+        "parent_ref": "implementation_file",
+        "child_ref": "contract"
+      },
+      "property_owner": "implementation_file",
+      "endpoint_constraints": {
+        "parent_ref": [
+          "entity_nodetype:code"
+        ],
+        "child_ref": [
+          "entity_nodetype:contract"
+        ]
+      },
+      "flow": {
+        "pattern_ref": "static"
+      },
+      "implementation_semantics": {
+        "meaning": "The implementation FILE declares affiliation with the Contract as a whole without asserting declared CTRCT.members membership.",
+        "reverse_lookup": "Query incoming contract_affiliation Links at the Contract to discover affiliated implementation FILE Nodes.",
+        "implies_membership": false
+      }
+    }
+  ],
+  "generic_link_model": {
+    "ruleset_ref": "RULESET_LINK",
+    "relation_field": "value.link_type_ref",
+    "relation_vocabulary": "open",
+    "relation_requires_registered_specialization": false,
+    "selector_modes": {
+      "canonical_topology_identity": {
+        "syntax": "leading #",
+        "example": "#ABS:Runtime",
+        "resolution": "canonical identity",
+        "meaning": "parent_ref -> child_ref is a hierarchy edge in the resolved topology"
+      },
+      "literal_relation_name": {
+        "syntax": "no leading #",
+        "example": "ABS:Runtime:dependency",
+        "resolution": "none",
+        "meaning": "literal relation name preserved exactly"
+      }
+    },
+    "default_endpoint_policy": {
+      "allowed_reference_class": "canonical_identity_ref",
+      "allowed_canonical_kinds": [
+        "Entity",
+        "Property"
+      ]
+    },
+    "navigation": {
+      "hierarchical": "StructureTree plus canonical topology-identity Links",
+      "relational": "Link traversal",
+      "outgoing": "parent_ref -> child_ref",
+      "incoming": "child_ref <- parent_ref",
+      "relation_label_preserved": true
+    },
+    "topology_hierarchy_semantics": [
+      "A generic Link whose link_type_ref resolves a topology Entity states only parent/child hierarchy in that topology.",
+      "The same canonical Node may participate in any number of overlapping topology hierarchies without duplication.",
+      "Topology hierarchy does not imply specialized dependency, causality, ownership, authority, containment or implementation semantics.",
+      "Specialized semantic relations remain separate Links even when they connect the same endpoints."
+    ],
+    "specialization_rule": "A specialized Link Ruleset may constrain a particular literal relation label. If Property.ruleset_ref selects RULESET_LINK, the selector remains valid without a specialization.",
+    "no_semantic_guessing": true
+  },
+  "required_links": {
+    "authority": "RULESET_NODE.required_link_schema interprets Node-level required_links. NodeTypes only determine whether the required_links section exists on that NodeType.",
+    "relation_resolution": "Required Link link_type_ref is an explicit relation label and does not need a dedicated Link Ruleset.",
+    "satisfaction_binding": "A Link contributes only when value.required_link_ref identifies the concrete requirement and relation/endpoints satisfy it.",
+    "all_entries_mandatory": true,
+    "same_relation_entries_are_distinct": true,
+    "one_link_one_requirement": true,
+    "derived_links_satisfy": false,
+    "unbound_links_satisfy": false,
+    "missing_requirement_result": "UNREADY",
+    "validation": [
+      "required_link_ref.entity_ref resolves to the requiring Entity.",
+      "required_link_ref.required_link_id resolves one effective required_links entry on that Entity.",
+      "Link value.link_type_ref equals the Required Link relation label.",
+      "The requiring Entity occupies Required Link self_endpoint.",
+      "Optional opposite endpoint constraints are satisfied.",
+      "min/max are evaluated over distinct canonical Links explicitly bound to that requirement."
+    ],
+    "abstraction_input": {
+      "canonical_source": "unsatisfied concrete Required Link instance",
+      "projection": "derived Abstraction input",
+      "boundary_entity": false,
+      "boundary_input_link": false,
+      "requirement_identity_preserved": true,
+      "satisfaction": "A compatible external canonical Link carries the original value.required_link_ref."
+    }
+  },
+  "causality": {
+    "authority": "Specialized Event/Effect/Function Link Rulesets plus ordered Function logic primitives.",
+    "event_handler": "event Property -> event_handler -> function Property",
+    "function_call": "same-owner caller Function Property -> function_call -> same-owner called Function Property",
+    "causal_chain_rule": "Causal chains are traversed only through explicit canonical Links and structured Function logic. Names, code proximity and rendering do not create causal edges.",
+    "cycles": "Canonical causal cycles may be valid; static traversal uses path-scoped cycle detection and stops expansion only at cycle closure.",
+    "cross_entity_function_boundary": "Function -> event_cause -> Event -> event_handler -> Function",
+    "direct_cross_entity_function_call": "forbidden"
+  },
+  "binding": {
+    "scope": {
+      "same_abstraction_only": true,
+      "top_level_workspace_use": false,
+      "cross_abstraction_lookup": false,
+      "cross_abstraction_consumption": false
+    },
+    "identity": {
+      "reference_authority": "Binding Entity canonical id",
+      "free_text_reference": false
+    },
+    "input": {
+      "cardinality": {
+        "min": 1,
+        "max": 1
+      },
+      "absence": "UNRESOLVED",
+      "typing": "derived from resolved source semantics"
+    },
+    "output_consumption": {
+      "consumer_nodetype_ref": "output",
+      "link_type_ref": "binding_consume",
+      "same_abstraction_only": true
+    }
+  },
+  "abstraction_input_projection": {
+    "source": "unsatisfied concrete Required Link instance",
+    "identity": "required_link_ref = { entity_ref, required_link_id }",
+    "rendered_as": "derived inbound socket/item on the parent Abstraction",
+    "canonical_mutation": "only the authored canonical Link is created",
+    "no_boundary_input_link": true,
+    "no_input_entity_required": true
+  },
+  "structuretree_navigation": {
+    "every_node_addressable": true,
+    "purpose": "hierarchical navigation",
+    "semantic_authority": false,
+    "path_inference": false,
+    "round_trip": "Monolithic and sharded representations reconstruct the same canonical graph."
+  },
+  "pipeline_contract": {
+    "import_output": "CW canonical model only",
+    "alternate_domain_import_formats": false,
+    "specification_selection_stage": "after CW import",
+    "selected_components": [
+      "CCF",
+      "NodeTypes",
+      "Rulesets"
+    ],
+    "replaceable_nodetypes": true,
+    "replaceable_rulesets": true,
+    "same_model_multiple_specification_tests": true,
+    "example": "The same imported CW model may be tested against a UML NodeTypes/Rulesets pair without UML-specific re-import.",
+    "core_dependency_rule": "CW loaders/importers MUST NOT hardcode concrete NodeType ids or domain Ruleset ids as universal format semantics."
+  },
+  "specification_selection": {
+    "principle": "The evaluator receives an explicit specification bundle. It never discovers semantic authority from a filename, latest version or hardcoded concrete vocabulary.",
+    "bundle_roles": [
+      "ccf",
+      "nodetypes",
+      "rulesets"
+    ],
+    "local_registry_ids_are_specification_scoped": true,
+    "replacement": "Selecting another compatible NodeTypes/Rulesets pair replaces interpretation for that evaluation only; it does not rewrite the CW model.",
+    "extension": "Adding new NodeType or Ruleset entries is valid when ids remain unique and every machine-significant reference resolves without conflict.",
+    "duplicate_id_policy": "INVALID_SPECIFICATION",
+    "silent_override": false,
+    "latest_wins": false
+  },
+  "evaluation_result_model": {
+    "classes": {
+      "INVALID_SPECIFICATION": "Selected specification bundle is malformed, contradictory, ambiguous or internally unresolved.",
+      "INVALID_MODEL": "Specification is valid but declared canonical model data violates it.",
+      "UNREADY": "Specification and model are valid but one or more readiness requirements are unresolved.",
+      "READY": "Specification and model are valid and all applicable machine-readable readiness requirements are satisfied.",
+      "CONFLICT": "Mutually incompatible active demands remain explicit.",
+      "IMPLEMENTATION_FAILURE": "Tooling failed to execute the specification correctly."
+    },
+    "ordering": [
+      "validate selected specification bundle",
+      "validate canonical model",
+      "evaluate readiness"
+    ],
+    "rules": [
+      "INVALID_SPECIFICATION aborts model readiness evaluation.",
+      "UNREADY != INVALID_MODEL.",
+      "READY does not assert real-world correctness."
+    ]
+  },
+  "specification_integrity_checks": {
+    "required_before_model_evaluation": true,
+    "checks": [
+      "selected CCF, NodeTypes and Rulesets artifacts are structurally valid",
+      "cross-artifact refs resolve inside the selected bundle",
+      "NodeType ids are unique and inheritance is acyclic",
+      "every effective NodeType section resolves a RULESET_NODE section reader",
+      "Ruleset ids are unique",
+      "Property ruleset property_type_ref declarations are explicit",
+      "exactly one generic open Link Ruleset is available when open relations are enabled",
+      "specialized Link relation labels are unique",
+      "endpoint NodeType/Property constraints resolve inside the selected bundle",
+      "flow pattern refs resolve",
+      "logic primitive set ids and op ids are unique"
+    ],
+    "failure": "INVALID_SPECIFICATION",
+    "no_partial_fallback": true
+  },
+  "specification_provenance": {
+    "field": "specification_ref",
+    "location": "canonical state/snapshot root",
+    "normative": true,
+    "same_ref_same_transitive_content": true,
+    "mutable_alias_forbidden": true,
+    "latest_current_fallback": false,
+    "historical_rule": "Historical state is interpreted only with its own pinned immutable specification set."
+  },
+  "contract_scope": {
+    "declared_members": "Entity.members on contract NodeType",
+    "implementation_affiliation": "RULESET_LINK_CONTRACT_AFFILIATION",
+    "rules": [
+      "CTRCT.members declares the canonical identities explicitly inside the normative contract scope.",
+      "A contract does not need to enumerate every implementation-detail FILE used by a declared member.",
+      "A FILE may declare contract_affiliation to the Contract as a whole.",
+      "Declared membership and implementation affiliation are different claims and therefore are not duplicate truth."
+    ]
+  },
+  "core_topologies": {
+    "principle": "One truth. Many topologies. No duplicate truth.",
+    "identity_families": {
+      "#LOGIC": {
+        "nodetype_ref": "code",
+        "structuretree_root": "LOGIC/",
+        "role": "CW Ruleset-defined logic, dependencies, causality and Events"
+      },
+      "#ABS": {
+        "nodetype_ref": "abs",
+        "structuretree_root": "ABS/",
+        "role": "semantic abstraction topology"
+      },
+      "#DOC": {
+        "nodetype_ref": "doc",
+        "structuretree_root": "DOC/",
+        "role": "documentation topology"
+      },
+      "#CTRCT": {
+        "nodetype_ref": "contract",
+        "structuretree_root": "CTRCT/",
+        "role": "contract topology"
+      }
+    },
+    "hierarchy_links": {
+      "ruleset_ref": "RULESET_LINK",
+      "selector": "canonical topology Entity identity in value.link_type_ref",
+      "example": "#ABS:Runtime",
+      "orientation": "parent_ref -> child_ref",
+      "meaning": "parent/child hierarchy only inside the selected topology",
+      "overlap_allowed": true,
+      "duplicate_nodes_forbidden": true
+    },
+    "literal_relation_example": {
+      "link_type_ref": "ABS:Runtime:dependency",
+      "meaning": "literal relation name only; absence of leading # forbids canonical identity interpretation"
+    },
+    "forced_relation_vocabulary": false,
+    "doc_representation_format_open": true,
+    "path_semantic_authority": false
+  },
+  "canonical_reference_model": {
+    "entity_ref": {
+      "shape": "string",
+      "scope": "model_global",
+      "target": "Entity.id"
+    },
+    "local_property_ref": {
+      "shape": "string",
+      "scope": "explicitly known owner Entity",
+      "target": "Property.id"
+    },
+    "property_address": {
+      "shape": {
+        "entity_ref": "canonical Entity.id",
+        "property_ref": "local Property.id"
+      },
+      "scope": "cross_entity"
+    },
+    "rules": [
+      "No Model-wide index keyed only by Property.id is canonical.",
+      "Equal Property.id values owned by different Entities are valid.",
+      "A bare Property.id never causes a search in another Entity."
+    ]
+  },
+  "interpretation_capability_resolution": {
+    "scope": "canonical Link interpretation across optional or composed semantic bundles",
+    "modes": [
+      {
+        "id": "specialized",
+        "condition": "Required specialized semantic authority is available and compatible in the selected immutable evaluation closure.",
+        "result": "Interpret using the applicable specialized Ruleset semantics."
+      },
+      {
+        "id": "reference",
+        "condition": "Both canonical endpoint identities resolve, but the specialized semantic authority needed for richer relation interpretation is unavailable.",
+        "result": "Expose only generic directed reference/navigation semantics while preserving the canonical Link Property unchanged."
+      },
+      {
+        "id": "unresolved",
+        "condition": "At least one required canonical endpoint identity does not resolve.",
+        "result": "Preserve the explicit unresolved reference and report unresolved identity."
+      },
+      {
+        "id": "conflict",
+        "condition": "Applicable specialized semantic authorities are present but incompatible or contradictory.",
+        "result": "Report explicit conflict. Do not downgrade a known conflict to reference mode."
+      }
+    ],
+    "invariants": [
+      "Capability mode is interpretation state, not canonical mutation.",
+      "Reference mode preserves Link Property identity, owner, ruleset_ref, link_type_ref, parent_ref, child_ref and explicit properties exactly.",
+      "Reference mode provides addressability/navigation only and MUST NOT infer specialized semantics.",
+      "Re-evaluating the same unchanged canonical model with the missing compatible Comp available MAY upgrade reference mode to specialized mode without rewriting canonical truth."
+    ]
+  },
+  "status": "unlocked",
+  "code_markup": {
+    "id": "CW_CODEMARKUP",
+    "version": "1.0.0",
+    "status": "unlocked",
+    "scope": {
+      "interpretation": "source_code_mapper_and_build_evidence",
+      "source_opt_in": "presence of a version-applicable source-header contract permitting # prune",
+      "canonical_core_mutation": false,
+      "new_property_type_required": false,
+      "new_nodetype_required": false,
+      "source_language_first_adapter": "python",
+      "application_specific_feature_names": false,
+      "runtime_execution_authority": false
+    },
+    "authority": {
+      "canonical_semantics": "the pinned CW CCF, NodeTypes, Rulesets and canonical model",
+      "implementation_declaration": "the pinned source header contract plus explicit CodeMarkup tokens in the source snapshot",
+      "source_snapshot": "immutable source content identified by its digest; physical paths are provenance, not inferred canonical identity",
+      "source_mapper": "explicit evidence/verification mapping; never infer canonical model facts from raw comments alone",
+      "build_profile": "explicit target and selected canonical features; profile is intent, not a second dependency graph",
+      "emitted_source": "derived artifact only; never changes the canonical source or source model",
+      "duplicate_module_registry_ssot_forbidden": true
+    },
+    "invariants": [
+      {
+        "id": "CW_CODEMARKUP_COMMENTS_METADATA_ONLY",
+        "rule": "Every Python comment token in a CodeMarkup-enabled file is metadata, not live Python. It must be a recognized directive, region marker, region payload, or other explicitly registered metadata form. Unknown/unstructured comments do not acquire semantic authority and must fail strict CodeMarkup validation."
+      },
+      {
+        "id": "CW_CODEMARKUP_COMMENT_PAYLOAD",
+        "rule": "Commented Python source inside a selected MP region is inert metadata in the raw source. Only the explicit, versioned MP materialization step may turn that payload into Python source in an emitted artifact."
+      },
+      {
+        "id": "CW_CODEMARKUP_EXPLICIT_SELECTION",
+        "rule": "No source feature, target variant, canonical identity, capability, dependency, or behavior is selected or inferred by filename, prose, indentation heuristics, runtime presence, or unregistered annotations."
+      },
+      {
+        "id": "CW_CODEMARKUP_PHYSICAL_PRUNE",
+        "rule": "A generated artifact MUST physically remove all nonselected feature regions, target-incompatible region bodies, and exclusive direct imports/hooks. Runtime if/else or disabled flags do not count as pruning."
+      },
+      {
+        "id": "CW_CODEMARKUP_NO_SHADOW_TRUTH",
+        "rule": "Source headers remain the authoritative code-level direct dependency declarations. Region mapping and build profiles refine conditional applicability; they do not create an independent dependency SSOT."
+      },
+      {
+        "id": "CW_CODEMARKUP_NO_UNPROVEN_READY",
+        "rule": "A valid markup parse or canonical READY result alone does not prove emitted-code correctness or actual runtime/device behavior."
+      }
+    ],
+    "python_adapter": {
+      "lexing": {
+        "token_source": "Python lexical COMMENT tokens; never raw regex scans of string literals, docstrings, or embedded text",
+        "encoding": "UTF-8",
+        "marker_prefix": "# ",
+        "double_hash_marker_prefix_allowed": false,
+        "indentation": "ASCII spaces and tabs allowed before the single # marker; indentation is preserved exactly",
+        "marker_matching": "case_sensitive_exact",
+        "inline_comments": "forbidden in strict CodeMarkup-enabled scope unless an explicit separately versioned metadata directive permits them",
+        "unrecognized_comment_tokens": "INVALID_MODEL",
+        "byte_and_line_spans": "record exact original source lines, offsets and output mapping"
+      },
+      "mandatory_headers": {
+        "exact_first_three_lines": [
+          "# deps: [...]",
+          "# libs: [...]",
+          "# target: VALUE"
+        ],
+        "order_fixed": true,
+        "before_first_header_line_allowed": false,
+        "optional_fourth_line": "# prune: [\"AC\", \"IAM\"]",
+        "prune_line_position": "immediately_after_third_header_without_intervening_lines",
+        "source_lists": "JSON arrays of unique explicit direct dependency/library refs or feature IDs as governed by the external source header contract",
+        "prune_grammar": "JSON array of unique case-sensitive registered feature identifiers",
+        "missing_prune_with_region_tags": "INVALID_MODEL",
+        "header_contract_dispatch": "explicit immutable source-header contract identity and version",
+        "historical_source_header_v0_2_0": {
+          "MP": "compatible with MP and CP as originally defined",
+          "CP": "CP only",
+          "BOTH": "invalid under unchanged v0.2.0",
+          "silent_reinterpretation": false
+        },
+        "proposed_migrated_target_semantics": {
+          "CP": "CP only",
+          "MP": "MP only when a migrated source-header contract explicitly assigns this meaning",
+          "BOTH": "candidate for both CP and MP when a migrated source-header contract explicitly permits BOTH",
+          "historical_MP_change_forbidden": true,
+          "new_contract_required": true
+        }
+      },
+      "region_grammar": {
+        "opening_tags": [
+          "# <FEATURE>",
+          "# <FEATURE.CP>",
+          "# <FEATURE.MP>"
+        ],
+        "closing_tags": [
+          "# </FEATURE>",
+          "# </FEATURE.CP>",
+          "# </FEATURE.MP>"
+        ],
+        "feature_token_pattern": "^[A-Z][A-Z0-9_]*$",
+        "target_suffix_vocabulary": [
+          "CP",
+          "MP"
+        ],
+        "suffix_semantics": "target variant inherits the selection of its base FEATURE; CP and MP are not independently selectable features",
+        "feature_ids": "resolve exactly one explicit declared canonical feature/module/capability identity through a pinned mapper identity contract; names such as AC or IAM are examples, not CW reserved features",
+        "tag_feature_must_be_declared_in_prune": true,
+        "tag_case_sensitive": true,
+        "marker_spacing": "exactly # + one ASCII space followed by tag; optional indentation before #",
+        "open_close_same_indentation": true,
+        "nesting": "forbidden in CodeMarkup 1.0.0",
+        "overlap": "forbidden",
+        "adjacency": "allowed",
+        "empty_region": "invalid",
+        "unmatched_crossed_duplicate_or_unclosed": "INVALID_MODEL",
+        "malformed_marker": "INVALID_MODEL",
+        "marker_in_string_literal": "inert_source_text_not_a_token"
+      },
+      "source_region_form": {
+        "CP": "body is active Python in unbuilt CP checkout; enclosing marker comments are metadata",
+        "MP": "every nonblank body line is a Python COMMENT token with exactly one leading code-comment prefix '# ' after indentation; none of those payloads executes in unbuilt source",
+        "SHARED": "FEATURE body is active common Python in unbuilt CP checkout",
+        "MP_payload_materialization": "within an explicitly selected FEATURE.MP region, remove exactly one '# ' prefix from each nonblank annotated source line after its indentation; no other comments are unwrapped",
+        "MP_literal_comment": "write '# # comment' as a payload line to emit '# comment' (it remains a Python comment, not executable code)",
+        "blank_line": "preserved without inserting code or changing indentation",
+        "source_requires_CP_parse": true,
+        "raw_checkout_target": "CP",
+        "raw_checkout_profile": "not an arbitrary build profile; all checked-in CP/shared optional regions are live",
+        "original_source_rewrite": false
+      }
+    },
+    "selection": {
+      "independent_axes": [
+        "build_target",
+        "selected_feature_ids"
+      ],
+      "targets": [
+        "CP",
+        "MP"
+      ],
+      "default_raw_checkout": "CP",
+      "region_decision": [
+        {
+          "region": "FEATURE",
+          "selected_feature": true,
+          "target": "CP|MP",
+          "action": "keep body"
+        },
+        {
+          "region": "FEATURE.CP",
+          "selected_feature": true,
+          "target": "CP",
+          "action": "keep active body"
+        },
+        {
+          "region": "FEATURE.CP",
+          "selected_feature": true,
+          "target": "MP",
+          "action": "remove entire region"
+        },
+        {
+          "region": "FEATURE.MP",
+          "selected_feature": true,
+          "target": "CP",
+          "action": "remove entire region"
+        },
+        {
+          "region": "FEATURE.MP",
+          "selected_feature": true,
+          "target": "MP",
+          "action": "materialize one-comment-prefix payload"
+        },
+        {
+          "region": "FEATURE|FEATURE.CP|FEATURE.MP",
+          "selected_feature": false,
+          "target": "CP|MP",
+          "action": "remove entire region"
+        }
+      ],
+      "region_markers": "never emitted as live statements",
+      "shared_code_outside_regions": "preserved unless explicit structural analysis proves a forbidden/unresolved surviving dependency",
+      "exclusive_imports": "must be physically absent from any artifact omitting their feature or target",
+      "selection_determinism": "same pinned CW + source digest + header contract + build profile + CodeMarkup version yields identical selection, emitted source, hashes and mapping"
+    },
+    "conditional_direct_dependencies": {
+      "source_header_deps_and_libs": "direct-only union across every explicitly annotated source region and shared code in the same file, not a transitive closure",
+      "prune_direct_dependency_ssot": false,
+      "case_sensitive_type_resolution": true,
+      "code_mapper_evidence": "attribute each actual direct import/explicit direct use to common or exactly resolved feature/target region using source spans and source-header declarations",
+      "no_hidden_declaration": "a surviving direct import/use must resolve to the authoritative header declaration and canonical dependency constraints",
+      "no_unused_emitted_declaration": "generated deps/libs headers contain only the selected artifact's surviving declared direct references",
+      "derived_closure": "transitive selection graph computed by Build Tool and StructureTree from canonical identities and validated direct declarations; never stored as another authoritative requires graph",
+      "optional_unresolved_imports": "fail when target-specific resolution or conditionality cannot be proven; no guessing or silent keep/drop",
+      "cross_component_reference": "after pruning, reject imports, CS references, Events/TER references or other modeled links to removed capabilities when surviving code still requires them",
+      "no_external_dependencies_in_core_assumed": false
+    },
+    "emitted_artifact": {
+      "output_header_order": [
+        "# deps: [...]",
+        "# libs: [...]",
+        "# target: CP|MP"
+      ],
+      "output_target": "selected target, only under a migrated source-header contract that defines the emitted header vocabulary",
+      "prune_line": "omitted when all feature decisions have been materialized; decisions retained in provenance manifest",
+      "provenance_fields": [
+        "canonical_file_identity",
+        "source_content_hash",
+        "source_header_contract_ref",
+        "cw_specification_ref",
+        "code_markup_version",
+        "region_id",
+        "source_line_start",
+        "source_line_end",
+        "target",
+        "feature_id",
+        "build_profile_hash",
+        "emitted_line_mapping",
+        "emitted_content_hash"
+      ],
+      "validate_after_transform": [
+        "parse_or_compile_emitted_Python",
+        "surviving_import_and_direct_use_scan",
+        "target_compatibility",
+        "absence_of_omitted_features",
+        "dependency_closure",
+        "source_to_output_location_mapping"
+      ],
+      "failure_repair": "never insert pass, invent imports, guess missing code, or silently alter canonical semantics",
+      "host_and_device_tests": "separate evidence; not implied by syntax validation",
+      "generated_code_is_derived": true
+    },
+    "mapper_verification": {
+      "source_to_model": "explicit code mapper/evidence/verification contract is required to assert implementation correspondence",
+      "imported_comments_are_not_canonical_links": true,
+      "source_model_facts_from_comments_alone": false,
+      "source_comment_region_presence_is_runtime_proof": false,
+      "source_evidence": "exact source snapshot/hash, lexical region spans, source-header revision, conditional direct-use records, selected feature/target",
+      "canonical_comparison": "compare explicitly declared canonical feature applicability and dependencies with source annotations and transformed source; mismatches must be findings",
+      "result_classes": [
+        "INVALID_SPECIFICATION",
+        "INVALID_MODEL",
+        "UNREADY",
+        "READY",
+        "CONFLICT",
+        "IMPLEMENTATION_FAILURE"
+      ],
+      "build_and_target_failures": "must remain distinguishable findings; do not represent tooling failure as model nonconformance",
+      "phase_order": [
+        "select pinned CW, CodeMarkup and source-header contracts",
+        "verify external header vocabulary",
+        "lex source and strict comment metadata",
+        "resolve canonical feature identities",
+        "verify region grammar",
+        "map direct imports/uses and feature conditionality",
+        "calculate target/feature closure",
+        "physically prune/materialize selected regions",
+        "derive output headers and provenance",
+        "compile/parse and inspect surviving dependencies",
+        "report correspondence and output hashes",
+        "run separate host/device tests"
+      ]
+    },
+    "acceptance_matrix": [
+      [
+        "CM-T01",
+        "Raw BOTH checkout parses with CP body active and MP payload inert"
+      ],
+      [
+        "CM-T02",
+        "CP + AC keeps AC.CP and shared code but removes AC.MP"
+      ],
+      [
+        "CM-T03",
+        "MP + AC materializes AC.MP once and removes AC.CP"
+      ],
+      [
+        "CM-T04",
+        "CP without AC removes all AC, AC.CP, AC.MP regions"
+      ],
+      [
+        "CM-T05",
+        "MP without AC removes all AC, AC.CP, AC.MP regions"
+      ],
+      [
+        "CM-T06",
+        "Unknown feature ID or metadata directive fails with provenance"
+      ],
+      [
+        "CM-T07",
+        "Unbalanced, crossed, duplicate or nested regions fail"
+      ],
+      [
+        "CM-T08",
+        "Tag for feature absent from prune header fails"
+      ],
+      [
+        "CM-T09",
+        "BOTH is invalid under unmigrated external header v0.2.0"
+      ],
+      [
+        "CM-T10",
+        "Historical header v0.2.0 MP retains historical both-platform meaning"
+      ],
+      [
+        "CM-T11",
+        "MP import commented in raw checkout; emitted MP imports validated for MP"
+      ],
+      [
+        "CM-T12",
+        "MP literal Python comment keeps comment semantics after one-prefix materialization"
+      ],
+      [
+        "CM-T13",
+        "Pruning resulting in invalid Python fails without synthetic pass"
+      ],
+      [
+        "CM-T14",
+        "Surviving import, CS or TER reference to omitted feature fails"
+      ],
+      [
+        "CM-T15",
+        "Identical immutable inputs produce identical code and provenance"
+      ],
+      [
+        "CM-T16",
+        "Conditional direct import without declared dependency or resolved conditionality fails"
+      ],
+      [
+        "CM-T17",
+        "Source-only comment claims never silently satisfy canonical readiness"
+      ],
+      [
+        "CM-T18",
+        "Comment marker text in Python strings/docstrings is not parsed as CodeMarkup"
+      ],
+      [
+        "CM-T19",
+        "Unregistered inline or free-form source comment is rejected in strict CodeMarkup-enabled scope"
+      ]
+    ],
+    "unimplemented_external_requirements": [
+      {
+        "id": "CM-EXT-HEADER",
+        "state": "UNREADY",
+        "requirement": "AIGMos Source Dependency Header must explicitly migrate beyond v0.2.0 to support target BOTH and any changed MP interpretation; CW does not modify that external contract."
+      },
+      {
+        "id": "CM-EXT-PARSER",
+        "state": "UNREADY",
+        "requirement": "CW/CIC does not yet implement the version-scoped Python CodeMarkup parser, mapper evidence and transform/target validator; existing spec lint must not be represented as CodeMarkup verification."
+      },
+      {
+        "id": "CM-EXT-HARDCORE",
+        "state": "UNREADY",
+        "requirement": "AIGMos build policy must explicitly select whether in-file pruning is limited to Hardcore while Core Modules and higher are selected as full files/modules; CW must not impose this universally."
+      },
+      {
+        "id": "CM-EXT-DEVICE",
+        "state": "UNREADY",
+        "requirement": "Target-specific Python compatibility, runtime initialization, device features and actual behavior require separate validation evidence."
+      }
+    ]
+  }
+}

@@ -90,6 +90,12 @@ Assets/LOGIC/%23LOGIC%3Afoo%3Abar.py
 
 If two source files collapse to the same canonical `#LOGIC` identity, import fails. CIC does not invent a disambiguation rule.
 
+## Source comments and CodeMarkup (not yet implemented)
+
+CW's optional [CodeMarkup contract](../../docs/CODEMARKUP.md) defines **comments as metadata ONLY**. Source markers such as `# <AC.MP>` and commented MP payloads are never live Python in the unbuilt source; only an explicit versioned build transform may materialize selected payloads. The opt-in Ruleset is 4.3.0 under CW Core v1.5.0 (UNLOCKED).
+
+**Current CIC behavior is unchanged.** CIC imports source as an opaque Asset and maps explicit implementation evidence, but does not yet parse CodeMarkup feature regions, activate MP payloads, physically prune CP/MP variants, check conditional direct dependencies, or verify emitted target code. No mapper pass, CW READY, or existing CIC release-check implies those capabilities.
+
 ## Structural dependencies
 
 Exactly resolved internal implementation imports project to canonical `dependency` Links:

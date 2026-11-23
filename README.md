@@ -112,15 +112,17 @@ That Link does not silently add the LOGIC Node to `CTRCT.members`. Declared memb
 
 CW interpretation is explicitly selected through a specification set.
 
-The current locked CW Core bundle is pinned by [`spec_sets/CW_CORE_v1.1.0.json`](spec_sets/CW_CORE_v1.1.0.json):
+The repository's **current tooling default** is the pinned [`spec_sets/CW_CORE_v1.4.0.json`](spec_sets/CW_CORE_v1.4.0.json):
 
 ```text
-CCF        2.4.3
-NodeTypes  1.18.0
-Rulesets   3.14.0
+CCF        2.6.0
+NodeTypes  1.19.0
+Rulesets   4.2.0
 ```
 
-The previous immutable bundle is archived as [`History/spec_sets/CW_CORE.json`](History/spec_sets/CW_CORE.json). Its original manifest is preserved unchanged, and its pinned closure is preserved under `History/` with CCF 2.4.3 / NodeTypes 1.17.0 / Rulesets 3.13.0. Superseded NodeTypes and Rulesets are no longer kept at repository root.
+The **CodeMarkup metadata/physical-pruning candidate** is the separate, explicit opt-in [`spec_sets/CW_CORE_v1.5.0.json`](spec_sets/CW_CORE_v1.5.0.json), pinning CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.3.0. **The candidate is UNLOCKED:** CodeMarkup parsing, source mapping and emitted Python validation are not yet implemented in current CW tooling. It is not the default.
+
+Historical immutable bundles are preserved under `spec_sets/` and `History/spec_sets/`; their pinned interpretation must never be silently rebound.
 
 The bundle pins one CCF + NodeTypes + Rulesets interpretation context. Selecting another compatible bundle changes evaluation context, not canonical truth.
 
@@ -145,6 +147,14 @@ The imported model remains CW in both cases.
 The core boundary is:
 
 > **CW Core must not depend on a concrete domain NodeType or domain Ruleset. Concrete semantics are resolved from the selected specification set.**
+
+## CodeMarkup: comments are metadata ONLY
+
+The opt-in CodeMarkup Ruleset 1.0.0 specifies deterministic feature/CPython/MicroPython source-region selection. Source comments are **inert metadata**, even when an MP-region comment carries a code representation. Only a versioned build transformation may materialize that representation into generated Python. Raw Git checkout remains CPython-first, and excluded features are **physically removed** from emitted builds.
+
+The original accepted pattern remains `# <AC.CP>` with active CP source plus `# <AC.MP>` with commented MP payload lines; `# prune: ["AC"]` selects one logical feature, not independent CP/MP modules.
+
+**Specification status:** The [CodeMarkup contract and examples](docs/CODEMARKUP.md) describe Rulesets 4.3.0 (UNLOCKED) and the explicitly selected CW Core v1.5.0 bundle. The current CIC importer, CW spec linter and CW model validator do **not** yet prove CodeMarkup transformation or target correctness. No new CCF primitive, NodeType or duplicate dependency registry is introduced.
 
 ## Human-editable CW
 
@@ -334,16 +344,16 @@ Shell-oriented topology inspection tools live under [`tools/Topology/`](tools/To
 The topology renderer prints explicit canonical Link relations without inferring semantics from names, paths, filenames, geometry or rendering:
 
 ```bash
-python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.4.json --list
-python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.4.json -t dependency
-python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.4.json -t event_input,event_read,event_effect,effect_target
+python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.6.json --list
+python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.6.json -t dependency
+python3 -m tools.Topology Examples/Ultralight_CMS_CW_Open_Page_v1.6.json -t event_input,event_read,event_effect,effect_target
 ```
 
 For a plain hierarchy without relation labels or presentation extras:
 
 ```bash
 python3 tools/Topology/hierarchy.py \
-  Examples/Ultralight_CMS_CW_Open_Page_v1.4.json \
+  Examples/Ultralight_CMS_CW_Open_Page_v1.6.json \
   containment
 ```
 
@@ -361,7 +371,7 @@ CW ships with two separate validation tools under [`linter/`](linter/).
 python linter/cw_spec_lint.py --coverage
 ```
 
-The repository default resolves through `spec_sets/CW_CORE_v1.1.0.json`.
+The repository default resolves through `spec_sets/CW_CORE_v1.4.0.json`.
 
 An explicit specification set can be selected with:
 
@@ -396,7 +406,7 @@ Validate a single `.cw` artifact:
 
 ```bash
 python linter/cw_validate.py my-model.cw \
-  --spec-set spec_sets/CW_CORE_v1.1.0.json
+  --spec-set spec_sets/CW_CORE_v1.4.0.json
 ```
 
 Or evaluate the same canonical artifact using another compatible specification selection:
@@ -414,7 +424,7 @@ Directory validation discovers supported CW artifacts recursively and composes s
 
 ```bash
 python linter/cw_validate.py ./artifact-directory/ \
-  --spec-set spec_sets/CW_CORE_v1.1.0.json
+  --spec-set spec_sets/CW_CORE_v1.4.0.json
 ```
 
 The validator first lints the selected specification unless `--skip-spec-lint` is explicitly supplied for isolated debugging.

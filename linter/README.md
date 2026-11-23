@@ -28,21 +28,21 @@ NodeTypes
 Rulesets
 ```
 
-The repository default is pinned by:
+The current tooling default is pinned by:
 
 ```text
-spec_sets/CW_CORE_v1.1.0.json
+spec_sets/CW_CORE_v1.4.0.json
 ```
 
 Current default bundle:
 
 ```text
-CCF        2.4.3
-NodeTypes  1.18.0
-Rulesets   3.14.0
+CCF        2.6.0
+NodeTypes  1.19.0
+Rulesets   4.2.0
 ```
 
-The previous immutable `spec_sets/CW_CORE.json` bundle remains preserved and continues to pin NodeTypes 1.17.0 + Rulesets 3.13.0. It is not rewritten in place.
+The explicitly selectable **UNLOCKED** CodeMarkup candidate is `spec_sets/CW_CORE_v1.5.0.json` (CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.3.0). Existing immutable manifests remain preserved.
 
 The manifest may pin each file with its Git blob SHA. This makes the selected interpretation content explicit and immutable.
 
@@ -53,7 +53,7 @@ python linter/cw_spec_lint.py --coverage
 python linter/cw_validate.py artifact.json
 ```
 
-Both commands search upward from the tool location and prefer `spec_sets/CW_CORE_v1.1.0.json`.
+Both commands search upward from the tool location and prefer `spec_sets/CW_CORE_v1.4.0.json`.
 
 ### Explicit specification-set manifest
 
@@ -86,6 +86,14 @@ python linter/cw_validate.py artifact.json --spec-dir /path/to/specs
 ```
 
 Directory discovery is compatibility behavior, not semantic authority. Ambiguous directories fail rather than using a latest-version rule.
+
+## CodeMarkup verification boundary
+
+CW Rulesets 4.3.0 specifies source comments as **metadata ONLY**, including tagged CP/MP region annotations and commented MP payloads. That Ruleset is currently **UNLOCKED** and is **not** the repository's default specification set.
+
+`cw_spec_lint.py` and `cw_validate.py` do **not** currently parse or validate Python CodeMarkup comment tokens, perform pruning, prove surviving target imports, or verify model-to-implementation correspondence. A general lint PASS for an explicitly selected v1.5.0 manifest is **not a CodeMarkup acceptance result**. Do not claim READY/LOCKED on that basis.
+
+See [CodeMarkup contract](../docs/CODEMARKUP.md) for the exact accepted grammar, historical header-version boundary and acceptance matrix.
 
 ## `RULESET_NODE`
 
