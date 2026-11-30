@@ -1,7 +1,7 @@
 # CW CodeMarkup: metadata-only comments and target-agnostic composition
 
 **Specification:** CW Dependency Rules **v4.4.0** / CodeMarkup **v1.1.0**  
-**CW bundle:** `spec_sets/CW_CORE_v1.6.0.json` (explicit opt-in; default tools still use v1.4.0).  
+**CW bundle:** `spec_sets/CW_CORE_v1.6.0.json` (development tooling default; candidate remains UNLOCKED).  
 **Status:** **UNLOCKED**, normative interpretation specified; standalone AIGMos Build Tool implementation and its development validation are external/pending.
 
 ## Core invariant

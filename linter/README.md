@@ -31,7 +31,7 @@ Rulesets
 The current tooling default is pinned by:
 
 ```text
-spec_sets/CW_CORE_v1.4.0.json
+spec_sets/CW_CORE_v1.6.0.json
 ```
 
 Current default bundle:
@@ -39,10 +39,10 @@ Current default bundle:
 ```text
 CCF        2.6.0
 NodeTypes  1.19.0
-Rulesets   4.2.0
+Rulesets   4.4.0
 ```
 
-The explicitly selectable **UNLOCKED** CodeMarkup candidate is `spec_sets/CW_CORE_v1.6.0.json` (CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.4.0); CW Core v1.4.0 remains the tooling default. Existing immutable manifests remain preserved.
+CW Core v1.6.0 is the development tooling default. Its CodeMarkup candidate remains **UNLOCKED**; default selection is not a lock or an implementation acceptance decision. Existing immutable manifests and the historical 1.4.0 default declaration remain preserved.
 
 The manifest may pin each file with its Git blob SHA. If a pinned root artifact has been moved to `History/`, the resolver accepts the archived file only if its Git blob SHA exactly matches the manifest. Missing pins or mismatching content fail; no newer version is substituted. Existing manifests remain byte-for-byte unchanged. A present file with a wrong hash is rejected even if an archived copy exists.
 
@@ -53,13 +53,13 @@ python linter/cw_spec_lint.py --coverage
 python linter/cw_validate.py artifact.json
 ```
 
-Both commands search upward from the tool location for `spec_sets/CW_CORE_v1.4.0.json`. A repository with a `spec_sets/` directory but without the pinned default fails rather than implicitly selecting the newest root artifacts. To lint the current opt-in candidate explicitly:
+Both commands search upward from the tool location for `spec_sets/CW_CORE_v1.6.0.json`. A repository with a `spec_sets/` directory but without the pinned default fails rather than implicitly selecting the newest root artifacts. To select the current development bundle explicitly:
 
 ```bash
 python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.6.0.json --coverage
 ```
 
-CI checks the pinned default and both CodeMarkup candidate manifests (1.5.0 and 1.6.0), independently of external Build Tool acceptance. JSON lint output identifies the selected versions and manifest status.
+CI checks the pinned 1.6.0 development default and the historical 1.4.0 and 1.5.0 manifests, independently of external Build Tool acceptance. JSON lint output identifies the selected versions and manifest status.
 
 ### Explicit specification-set manifest
 
@@ -95,7 +95,7 @@ Directory discovery is compatibility behavior, not semantic authority. Ambiguous
 
 ## CodeMarkup verification boundary
 
-CW Rulesets 4.4.0 / CodeMarkup 1.1.0 specifies source comments as **metadata ONLY** and target-independent region selection. CP/MP is one Python adapter example; arbitrary registered targets are valid. The Ruleset is **UNLOCKED** and not the repository default.
+CW Rulesets 4.4.0 / CodeMarkup 1.1.0 specifies source comments as **metadata ONLY** and target-independent region selection. CP/MP is one Python adapter example; arbitrary registered targets are valid. The Ruleset is **UNLOCKED** and is selected by the development default.
 
 `cw_spec_lint.py` and `cw_validate.py` do **not** currently parse or validate Python CodeMarkup comment tokens, perform pruning, prove surviving target imports, or verify model-to-implementation correspondence. A general lint PASS for an explicitly selected v1.6.0 manifest is **not a CodeMarkup acceptance result**. The standalone AIGMos Build Tool and its development validator/tests implement and verify CodeMarkup behavior; CW's general model validator is not a substitute. Do not claim READY/LOCKED on that basis.
 

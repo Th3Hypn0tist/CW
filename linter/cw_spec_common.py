@@ -63,7 +63,7 @@ def default(start:Path)->SpecBundle:
  directories=[]
  for p in [start.resolve(),*start.resolve().parents]:
   directories.append(p)
-  m=p/'spec_sets'/'CW_CORE_v1.4.0.json'
+  m=p/'spec_sets'/'CW_CORE_v1.6.0.json'
   if m.is_file():return load_spec_set(m)
   if (p/'spec_sets').is_dir():
    raise FileNotFoundError(m)
