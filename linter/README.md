@@ -44,7 +44,7 @@ Rulesets   4.2.0
 
 The explicitly selectable **UNLOCKED** CodeMarkup candidate is `spec_sets/CW_CORE_v1.6.0.json` (CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.4.0); CW Core v1.4.0 remains the tooling default. Existing immutable manifests remain preserved.
 
-The manifest may pin each file with its Git blob SHA. This makes the selected interpretation content explicit and immutable.
+The manifest may pin each file with its Git blob SHA. If a pinned root artifact has been moved to `History/`, the resolver accepts the archived file only if its Git blob SHA exactly matches the manifest. Missing pins or mismatching content fail; no newer version is substituted. Existing manifests remain byte-for-byte unchanged. A present file with a wrong hash is rejected even if an archived copy exists.
 
 ### Default
 
@@ -53,7 +53,13 @@ python linter/cw_spec_lint.py --coverage
 python linter/cw_validate.py artifact.json
 ```
 
-Both commands search upward from the tool location and prefer `spec_sets/CW_CORE_v1.4.0.json`.
+Both commands search upward from the tool location for `spec_sets/CW_CORE_v1.4.0.json`. A repository with a `spec_sets/` directory but without the pinned default fails rather than implicitly selecting the newest root artifacts. To lint the current opt-in candidate explicitly:
+
+```bash
+python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.6.0.json --coverage
+```
+
+CI checks the pinned default and both CodeMarkup candidate manifests (1.5.0 and 1.6.0), independently of external Build Tool acceptance. JSON lint output identifies the selected versions and manifest status.
 
 ### Explicit specification-set manifest
 
@@ -220,7 +226,7 @@ CLI exit codes:
 
 The validator first self-lints the selected specification set unless `--skip-spec-lint` is supplied for isolated debugging.
 
-CW artifact validator 2.2 additionally validates:
+CW artifact validator additionally validates:
 
 - `contract.members` is an array of unique canonical refs.
 - unresolved member refs remain `UNREADY` rather than being guessed.
