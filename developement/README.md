@@ -4,8 +4,6 @@ This directory is the persistent project handoff and development memory for CW. 
 
 ## Active work
 
-- [PostgreSQL persistence prototype](../persistence/postgresql/README.md) — schema, canonical import/export and rollback smoke; database execution and validation pending.
-
 - [Linter and validator TODO](LINTER_TODO.md) — 17 open tasks; static audit complete.
 
 ## Current baseline — 2026-11-30
