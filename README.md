@@ -112,15 +112,15 @@ That Link does not silently add the LOGIC Node to `CTRCT.members`. Declared memb
 
 CW interpretation is explicitly selected through a specification set.
 
-The repository's **current tooling default** is the pinned [`spec_sets/CW_CORE_v1.4.0.json`](spec_sets/CW_CORE_v1.4.0.json):
+The repository's **current tooling default** is the pinned [`spec_sets/CW_CORE_v1.6.0.json`](spec_sets/CW_CORE_v1.6.0.json):
 
 ```text
 CCF        2.6.0
 NodeTypes  1.19.0
-Rulesets   4.2.0
+Rulesets   4.4.0
 ```
 
-The **current CodeMarkup metadata/physical-pruning candidate** is the separate, explicit opt-in [`spec_sets/CW_CORE_v1.6.0.json`](spec_sets/CW_CORE_v1.6.0.json), pinning CCF 2.6.0 / NodeTypes 1.19.0 / Dependency Rules 4.4.0. **The candidate is UNLOCKED:** CodeMarkup parsing, source mapping and emitted Python validation are not yet implemented in current CW tooling. It is not the default.
+The development default includes the **UNLOCKED CodeMarkup metadata/physical-pruning candidate**. Default selection does not change its lifecycle status or the immutable manifests. CodeMarkup parsing, source mapping and emitted Python validation are not implemented in current CW tooling.
 
 Historical immutable bundles are preserved under `spec_sets/` and `History/spec_sets/`; their pinned interpretation must never be silently rebound.
 
@@ -150,11 +150,11 @@ The core boundary is:
 
 ## CodeMarkup: comments are metadata ONLY
 
-The opt-in CodeMarkup **v1.1.0** Ruleset defines **target-agnostic** feature and source-region selection. CPython and MicroPython are one example target pair, **not** the CodeMarkup vocabulary or an upper limit. Any number of explicitly registered targets, including platform/hardware/runtime combinations, may be selected through a pinned target registry and language adapter.
+The CodeMarkup **v1.1.0** Ruleset defines **target-agnostic** feature and source-region selection. CPython and MicroPython are one example target pair, **not** the CodeMarkup vocabulary or an upper limit. Any number of explicitly registered targets, including platform/hardware/runtime combinations, may be selected through a pinned target registry and language adapter.
 
 Source comments are **inert metadata**, including commented code representations such as Python `# <AC.MP>` payloads. Only a versioned adapter transformation may materialize selected metadata into generated source. Excluded target variants/features are **physically removed**; nothing is activated implicitly. A standalone **AIGMos Build Tool** module can construct a new composition from the system composition in which it runs without mutating its source.
 
-**Specification status:** [CodeMarkup contract and examples](docs/CODEMARKUP.md) describe Dependency Rules 4.4.0 (UNLOCKED) and opt-in CW Core v1.6.0. Existing CW Core v1.4.0 stays the tooling default. Build Tool implementation, adapter and target validation belong to AIGMos development; current CW/CIC validators do **not** assert CodeMarkup implementation compliance.
+**Specification status:** [CodeMarkup contract and examples](docs/CODEMARKUP.md) describe Dependency Rules 4.4.0 (UNLOCKED) and CW Core v1.6.0, the development tooling default. Historical pinned CW Core v1.4.0 remains available explicitly. Build Tool implementation, adapter and target validation belong to AIGMos development; current CW/CIC validators do **not** assert CodeMarkup implementation compliance.
 
 ## Human-editable CW
 
@@ -371,7 +371,7 @@ CW ships with two separate validation tools under [`linter/`](linter/).
 python linter/cw_spec_lint.py --coverage
 ```
 
-The repository default resolves through `spec_sets/CW_CORE_v1.4.0.json`.
+The repository default resolves through `spec_sets/CW_CORE_v1.6.0.json`.
 
 An explicit specification set can be selected with:
 
@@ -406,7 +406,7 @@ Validate a single `.cw` artifact:
 
 ```bash
 python linter/cw_validate.py my-model.cw \
-  --spec-set spec_sets/CW_CORE_v1.4.0.json
+  --spec-set spec_sets/CW_CORE_v1.6.0.json
 ```
 
 Or evaluate the same canonical artifact using another compatible specification selection:
@@ -424,7 +424,7 @@ Directory validation discovers supported CW artifacts recursively and composes s
 
 ```bash
 python linter/cw_validate.py ./artifact-directory/ \
-  --spec-set spec_sets/CW_CORE_v1.4.0.json
+  --spec-set spec_sets/CW_CORE_v1.6.0.json
 ```
 
 The validator first lints the selected specification unless `--skip-spec-lint` is explicitly supplied for isolated debugging.

@@ -13,7 +13,7 @@ try:
 except ImportError:
     from cw_spec_common import SpecBundle, resolve_bundle
 
-VER = "2.1.0"
+VER = "2.2.0"
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 
 
@@ -146,7 +146,7 @@ def lint_bundle(bundle: SpecBundle) -> C:
     if bundle.rulesets.get("nodetypes_ref") != bundle.nodetypes.get("id"):
         c.e("RULESETS_NODETYPES_REF_MISMATCH", bundle.rulesets_path, "$.nodetypes_ref", "selected NodeTypes id mismatch")
 
-    for document, path in ((bundle.nodetypes, bundle.nodetypes_path), (bundle.rulesets, bundle.rulesets_path)):
+    for document, path in ((bundle.ccf, bundle.ccf_path), (bundle.nodetypes, bundle.nodetypes_path), (bundle.rulesets, bundle.rulesets_path)):
         version = document.get("version")
         if not isinstance(version, str) or not SEMVER.fullmatch(version):
             c.e("VERSION_INVALID", path, "$.version", "semantic x.y.z required")
@@ -315,14 +315,14 @@ def main() -> int:
         return 2
     errors = sum(item.severity == "ERROR" for item in findings.f)
     if args.json:
-        print(json.dumps({"linter_version": VER, "result": "INVALID_SPECIFICATION" if errors else "VALID_SPECIFICATION", "findings": [asdict(item) for item in findings.f]}, indent=2))
+        print(json.dumps({"linter_version": VER, "specification_set": {"id": (bundle.manifest or {}).get("id"), "version": (bundle.manifest or {}).get("version"), "status": (bundle.manifest or {}).get("status")}, "versions": {"ccf": bundle.ccf.get("version"), "nodetypes": bundle.nodetypes.get("version"), "rulesets": bundle.rulesets.get("version")}, "coverage_scope": "canonical specification integrity only; external implementation and build acceptance excluded", "result": "INVALID_SPECIFICATION" if errors else "VALID_SPECIFICATION", "findings": [asdict(item) for item in findings.f]}, indent=2))
     else:
         print(f"CW spec lint v{VER}\nCCF {bundle.ccf.get('version')} / NodeTypes {bundle.nodetypes.get('version')} / Rulesets {bundle.rulesets.get('version')}")
         for item in findings.f:
             print(f"{item.severity} {item.code} {Path(item.file).name} {item.path}: {item.message}")
         print(f"\n{'FAIL' if errors else 'PASS'}: {errors} error(s)")
         if args.coverage:
-            print("Coverage: specification-driven; NodeType inheritance, entity-field readers, generic topology selectors, Link endpoint constraints, flows and logic primitive closure validated")
+            print("Coverage: specification-driven; NodeType inheritance, entity-field readers, generic topology selectors, Link endpoint constraints, flows and logic primitive declarations checked; external implementation and build acceptance excluded")
     return 1 if errors else 0
 
 

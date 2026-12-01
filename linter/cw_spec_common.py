@@ -36,10 +36,17 @@ def load_spec_set(p:Path)->SpecBundle:
  for role in ('ccf','nodetypes','rulesets'):
   if role not in m:raise ValueError(f'{p}: missing {role}')
   f=_path(p,m[role],role)
-  if not f.is_file():raise FileNotFoundError(f)
-  if isinstance(m[role],dict) and m[role].get('git_blob_sha'):
-   if git_blob_sha(f)!=m[role]['git_blob_sha']:raise ValueError(f'{role} blob hash mismatch')
-  q.extend((f,read_json(f)))
+  pin=m[role].get('git_blob_sha') if isinstance(m[role],dict) else None
+  if not f.is_file():
+   # A manifest path is a locator, not the identity. Only a verified
+   # identical blob may be recovered after archival into History.
+   archived=f.parent/'History'/f.name
+   if not pin or not archived.is_file():raise FileNotFoundError(f)
+   f=archived.resolve()
+  if pin and git_blob_sha(f)!=pin:raise ValueError(f'{role} blob hash mismatch')
+  document=read_json(f)
+  if classify_spec(document)!=role:raise ValueError(f'{role} artifact role mismatch: {f}')
+  q.extend((f,document))
  return SpecBundle(*q,p,m)
 def explicit(c:Path,n:Path,r:Path)->SpecBundle:
  c,n,r=c.resolve(),n.resolve(),r.resolve();return SpecBundle(c,read_json(c),n,read_json(n),r,read_json(r))
@@ -53,12 +60,17 @@ def discover(p:Path)->SpecBundle:
  if bad:raise RuntimeError('spec directory must contain exactly one each; bad: '+','.join(bad))
  return SpecBundle(f['ccf'][0][0],f['ccf'][0][1],f['nodetypes'][0][0],f['nodetypes'][0][1],f['rulesets'][0][0],f['rulesets'][0][1])
 def default(start:Path)->SpecBundle:
+ directories=[]
  for p in [start.resolve(),*start.resolve().parents]:
-  m=p/'spec_sets'/'CW_CORE_v1.4.0.json'
+  directories.append(p)
+  m=p/'spec_sets'/'CW_CORE_v1.6.0.json'
   if m.is_file():return load_spec_set(m)
-  try:return discover(p)
-  except Exception:pass
+  if (p/'spec_sets').is_dir():
+   raise FileNotFoundError(m)
   if (p/'.git').exists():break
+ for p in directories:
+  try:return discover(p)
+  except RuntimeError:pass
  raise RuntimeError('no spec bundle; use --spec-set or explicit files')
 def resolve_bundle(*,spec_set=None,ccf=None,nodetypes=None,rulesets=None,spec_dir=None,default_start=None)->SpecBundle:
  modes=sum(x is not None for x in (spec_set,spec_dir))+int(any(x is not None for x in (ccf,nodetypes,rulesets)))

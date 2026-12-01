@@ -7,6 +7,7 @@ on:
       - 'CanonicalWireframe_NodeTypes_v*.json'
       - 'CanonicalWireframe_Dependency_Rules_v*.json'
       - 'spec_sets/**'
+      - 'History/**'
       - 'linter/**'
       - 'tools/CIC/**'
       - 'Examples/Ultralight_CMS/**'
@@ -17,6 +18,7 @@ on:
       - 'CanonicalWireframe_NodeTypes_v*.json'
       - 'CanonicalWireframe_Dependency_Rules_v*.json'
       - 'spec_sets/**'
+      - 'History/**'
       - 'linter/**'
       - 'tools/CIC/**'
       - 'Examples/Ultralight_CMS/**'
@@ -54,8 +56,13 @@ jobs:
             tools/CIC/*.py \
             tools/CIC/modules/*.py
 
-      - name: Validate pinned CW Core specification set
+      - name: Validate pinned CW Core 1.6.0 specification set
         run: python linter/cw_spec_lint.py --coverage
+
+      - name: Validate historical pinned specification sets (not build acceptance)
+        run: |
+          python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.5.0.json --coverage
+          python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.4.0.json --coverage
 
       - name: Validate current Ultralight CMS golden package
         run: python linter/cw_package_validate.py Examples/Ultralight_CMS --json
@@ -71,6 +78,8 @@ jobs:
         run: |
           mkdir -p artifacts
           python linter/cw_spec_lint.py --json > artifacts/cw-spec-lint-report.json || true
+          python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.5.0.json --json > artifacts/cw-spec-lint-1.5.0.json || true
+          python linter/cw_spec_lint.py --spec-set spec_sets/CW_CORE_v1.4.0.json --json > artifacts/cw-spec-lint-1.4.0.json || true
           python linter/cw_package_validate.py Examples/Ultralight_CMS --json > artifacts/cw-package-report.json || true
           python -m tools.CIC release-check > artifacts/cic-release-report.json || true
 
