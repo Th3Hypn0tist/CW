@@ -11,9 +11,9 @@ The machine-readable example is [CW_DWH_schema_corrected.json](CW_DWH_schema_cor
 - CCF 2.6.0
 - NodeTypes 1.19.0
 - Dependency Rules 4.4.0
-- Development snapshot: [737e5722c76380fb795af918e3a970eff77af67e](../../../../commit/737e5722c76380fb795af918e3a970eff77af67e)
+- Development snapshot: [737e5722c76380fb795af918e3a970eff77af67e](https://github.com/Th3Hypn0tist/CW/commit/737e5722c76380fb795af918e3a970eff77af67e)
 
-The JSON preserves the original example's provenance and design assumptions; its statement that no repository was modified refers to preparation of the original proposal, not publication here.
+The JSON preserves the original example's provenance and design assumptions (its observed_git_tree_sha field records the development commit SHA); its statement that no repository was modified refers to preparation of the original proposal, not publication here.
 
 ## Storage boundary
 
