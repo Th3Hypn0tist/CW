@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1510" height="1120" viewBox="0 0 1510 1120">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#8ba1b7"/></marker><marker id="derived" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c7a6eb"/></marker></defs>
+<rect x="0" y="0" width="1510" height="1120" rx="0" fill="#0e1218" stroke="none" stroke-width="1"/>
+<text x="40" y="52" font-family="DejaVu Sans,sans-serif" font-size="34" font-weight="700" fill="#f3f6fa">CW / DWH – Database schema</text>
+<text x="41" y="82" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400" fill="#9fb5ca">PostgreSQL  /  schema: cw  /  corrected logical persistence model</text>
+<rect x="24" y="103" width="1462" height="865" rx="9" fill="#141b24" stroke="#344453" stroke-width="1"/>
+<path d="M 390 186 H 505" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 725 278 V 328" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 945 378 H 1080" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 945 410 H 1005 V 650 H 1270 V 680" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 1270 426 V 480" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 725 445 V 506" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 390 560 H 505" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 725 646 V 708" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 390 756 H 505" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 390 864 H 505" fill="none" stroke="#8ba1b7" stroke-width="1.7" marker-end="url(#arrow)"/>
+<path d="M 945 788 H 1080" fill="none" stroke="#c7a6eb" stroke-width="1.7" stroke-dasharray="7 6" marker-end="url(#derived)"/>
+<rect x="48" y="132" width="342" height="112" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="66" y="164" font-family="DejaVu Sans Mono,monospace" font-size="21" font-weight="700" fill="#9fe8e8">specification_artifacts</text>
+<text x="66" y="194" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK git_blob_sha</text>
+<text x="66" y="218" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">content</text>
+<rect x="505" y="132" width="440" height="146" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="523" y="164" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">specification_sets</text>
+<text x="523" y="194" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="523" y="218" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">reference · manifest</text>
+<text x="523" y="242" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK ccf / types / rulesets</text>
+<rect x="505" y="328" width="440" height="117" rx="9" fill="#172e34" stroke="#52c6c2" stroke-width="2"/>
+<text x="523" y="360" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#8af1e9">models</text>
+<text x="523" y="390" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="523" y="414" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK specification_set_id</text>
+<text x="523" y="438" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">header · canonical_identity</text>
+<rect x="1080" y="328" width="380" height="98" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="1098" y="360" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">live_models</text>
+<text x="1098" y="390" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK/FK model_id</text>
+<text x="1098" y="414" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">revision</text>
+<rect x="1080" y="480" width="380" height="132" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="1098" y="512" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">live_requests</text>
+<text x="1098" y="542" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK model_id</text>
+<text x="1098" y="566" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">request_id</text>
+<text x="1098" y="590" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">hash · revision</text>
+<rect x="48" y="506" width="342" height="104" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="66" y="538" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">node_types</text>
+<text x="66" y="568" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="66" y="592" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">ref</text>
+<rect x="505" y="506" width="440" height="140" rx="9" fill="#172e34" stroke="#52c6c2" stroke-width="2"/>
+<text x="523" y="538" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#8af1e9">entities</text>
+<text x="523" y="568" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="523" y="592" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK model_id · node_type_id</text>
+<text x="523" y="616" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">address (#) · ordinal</text>
+<text x="523" y="640" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">body JSONB</text>
+<rect x="48" y="708" width="342" height="96" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="66" y="740" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">property_keys</text>
+<text x="66" y="770" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="66" y="794" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">ref</text>
+<rect x="48" y="816" width="342" height="96" rx="9" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="66" y="848" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#9fe8e8">property_types</text>
+<text x="66" y="878" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK id</text>
+<text x="66" y="902" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">ref</text>
+<rect x="505" y="708" width="440" height="224" rx="9" fill="#172e34" stroke="#52c6c2" stroke-width="2"/>
+<text x="523" y="740" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#8af1e9">properties</text>
+<text x="523" y="770" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK entity_id + key_id</text>
+<text x="523" y="794" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK entity_id · key_id</text>
+<text x="523" y="818" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK property_type_id</text>
+<text x="523" y="842" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">ruleset_ref · ordinal</text>
+<text x="523" y="866" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">body JSONB</text>
+<text x="523" y="890" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">value JSONB</text>
+<text x="523" y="914" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#8af1e9">Canonical Link value lives here.</text>
+<rect x="1080" y="680" width="380" height="252" rx="9" fill="#282438" stroke="#b394d8" stroke-width="2"/>
+<text x="1098" y="712" font-family="DejaVu Sans Mono,monospace" font-size="23" font-weight="700" fill="#dfc8ff">links</text>
+<text x="1098" y="742" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#ffc47f">PK/FK entity_id + key_id</text>
+<text x="1098" y="766" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">FK model_id (derived)</text>
+<text x="1098" y="790" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">link_type_ref TEXT</text>
+<text x="1098" y="814" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">parent_ref JSONB</text>
+<text x="1098" y="838" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#e1eaf4">child_ref JSONB</text>
+<text x="1098" y="862" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#dfc8ff">All Link Properties</text>
+<text x="1098" y="886" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#dfc8ff">Rebuildable · no direct writes</text>
+<text x="959" y="772" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#c7a6eb">derived</text>
+<rect x="24" y="982" width="1462" height="114" rx="9" fill="#141b24" stroke="#344453" stroke-width="1"/>
+<text x="45" y="1011" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="700" fill="#9fb5ca">LINK SELECTOR</text>
+<text x="45" y="1039" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="700" fill="#8af1e9">#ABS:Runtime</text>
+<text x="216" y="1039" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400" fill="#dfe9f3">→ topology Entity / hierarchy</text>
+<text x="45" y="1065" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="700" fill="#e2cbff">dependency</text>
+<text x="216" y="1065" font-family="DejaVu Sans Mono,monospace" font-size="17" font-weight="400" fill="#dfe9f3">→ literal relation (open vocabulary)</text>
+<rect x="800" y="1001" width="16" height="16" rx="3" fill="#172e34" stroke="#52c6c2" stroke-width="2"/>
+<text x="828" y="1015" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#dfe9f3">Canonical storage</text>
+<rect x="800" y="1028" width="16" height="16" rx="3" fill="#282438" stroke="#b394d8" stroke-width="2"/>
+<text x="828" y="1042" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#dfe9f3">Derived Link index</text>
+<rect x="800" y="1055" width="16" height="16" rx="3" fill="#1b2430" stroke="#536779" stroke-width="1.3"/>
+<text x="828" y="1069" font-family="DejaVu Sans Mono,monospace" font-size="16" font-weight="400" fill="#dfe9f3">Persistence support</text>
+<text x="1135" y="1015" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#9fb5ca">PK = primary key</text>
+<text x="1135" y="1042" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#9fb5ca">FK = foreign key</text>
+<text x="1135" y="1069" font-family="DejaVu Sans Mono,monospace" font-size="15" font-weight="400" fill="#9fb5ca">Proposed correction</text>
+</svg>

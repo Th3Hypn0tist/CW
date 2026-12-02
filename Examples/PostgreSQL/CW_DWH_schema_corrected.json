@@ -1,0 +1,535 @@
+{
+  "name": "CW / DWH – Database schema",
+  "database_engine": "PostgreSQL",
+  "schema": "cw",
+  "artifact_kind": "logical_persistence_schema",
+  "status": "proposed_correction",
+  "scope": "CW persistence schema for KnowledgeEngine development; not a new CW semantic specification or executable SQL migration.",
+  "basis": {
+    "original": "User-provided CW / DWH database schema diagram, 2026-12-02",
+    "cw_development_branch": "fix/linter-pinned-spec-resolution",
+    "observed_git_tree_sha": "737e5722c76380fb795af918e3a970eff77af67e",
+    "canonical_contract_format": "2.6.0",
+    "dependency_rules": "4.4.0",
+    "node_types": "1.19.0"
+  },
+  "principle": "One model. Many topologies. No duplicate truth.",
+  "tables": [
+    {
+      "name": "specification_artifacts",
+      "role": "immutable_specification_storage",
+      "columns": [
+        {
+          "name": "git_blob_sha",
+          "type": "text"
+        },
+        {
+          "name": "content"
+        }
+      ],
+      "primary_key": [
+        "git_blob_sha"
+      ],
+      "notes": [
+        "Content must not change under the same verified blob identity."
+      ]
+    },
+    {
+      "name": "specification_sets",
+      "role": "immutable_interpretation_context",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "reference"
+        },
+        {
+          "name": "manifest"
+        },
+        {
+          "name": "ccf_blob_sha"
+        },
+        {
+          "name": "types_blob_sha"
+        },
+        {
+          "name": "rulesets_blob_sha"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "ccf_blob_sha"
+          ],
+          "references": {
+            "table": "specification_artifacts",
+            "columns": [
+              "git_blob_sha"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "types_blob_sha"
+          ],
+          "references": {
+            "table": "specification_artifacts",
+            "columns": [
+              "git_blob_sha"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "rulesets_blob_sha"
+          ],
+          "references": {
+            "table": "specification_artifacts",
+            "columns": [
+              "git_blob_sha"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "The manifest must preserve the complete immutable interpretation dependency closure, including any additional artifacts. Blob FK column names are proposed."
+      ]
+    },
+    {
+      "name": "models",
+      "role": "canonical_storage",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "specification_set_id"
+        },
+        {
+          "name": "header"
+        },
+        {
+          "name": "canonical_identity"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "specification_set_id"
+          ],
+          "references": {
+            "table": "specification_sets",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "node_types",
+      "role": "reference_dictionary",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "ref",
+          "type": "text"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "notes": [
+        "Reference dictionary only; meaning resolves in the model-pinned specification set."
+      ]
+    },
+    {
+      "name": "entities",
+      "role": "canonical_storage",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "model_id"
+        },
+        {
+          "name": "node_type_id"
+        },
+        {
+          "name": "address",
+          "type": "text"
+        },
+        {
+          "name": "ordinal"
+        },
+        {
+          "name": "body",
+          "type": "jsonb"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "model_id"
+          ],
+          "references": {
+            "table": "models",
+            "columns": [
+              "id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "node_type_id"
+          ],
+          "references": {
+            "table": "node_types",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "semantic_identity": [
+        "model_id",
+        "address"
+      ],
+      "required_unique_keys": [
+        [
+          "model_id",
+          "address"
+        ]
+      ],
+      "notes": [
+        "address preserves the canonical Entity.id; id is a persistence key."
+      ]
+    },
+    {
+      "name": "property_keys",
+      "role": "reference_dictionary",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "ref",
+          "type": "text"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "required_unique_keys": [
+        [
+          "ref"
+        ]
+      ],
+      "notes": [
+        "ref preserves the exact owner-local Property.id; the dictionary is not a semantic namespace."
+      ]
+    },
+    {
+      "name": "property_types",
+      "role": "reference_dictionary",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "ref",
+          "type": "text"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "notes": [
+        "Reference dictionary only; meaning resolves in the model-pinned specification set."
+      ]
+    },
+    {
+      "name": "properties",
+      "role": "canonical_storage",
+      "columns": [
+        {
+          "name": "entity_id"
+        },
+        {
+          "name": "key_id"
+        },
+        {
+          "name": "property_type_id"
+        },
+        {
+          "name": "ruleset_ref",
+          "type": "text"
+        },
+        {
+          "name": "ordinal"
+        },
+        {
+          "name": "body",
+          "type": "jsonb"
+        },
+        {
+          "name": "value",
+          "type": "jsonb"
+        }
+      ],
+      "primary_key": [
+        "entity_id",
+        "key_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "entity_id"
+          ],
+          "references": {
+            "table": "entities",
+            "columns": [
+              "id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "key_id"
+          ],
+          "references": {
+            "table": "property_keys",
+            "columns": [
+              "id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "property_type_id"
+          ],
+          "references": {
+            "table": "property_types",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "semantic_identity": [
+        "owning Entity.id",
+        "owner-local Property.id"
+      ],
+      "notes": [
+        "value contains authoritative canonical Property.value, including the complete Link value when property type is link. body preserves remaining fields without creating a competing authority."
+      ]
+    },
+    {
+      "name": "links",
+      "role": "derived_index",
+      "columns": [
+        {
+          "name": "entity_id"
+        },
+        {
+          "name": "key_id"
+        },
+        {
+          "name": "model_id"
+        },
+        {
+          "name": "link_type_ref",
+          "type": "text"
+        },
+        {
+          "name": "parent_ref",
+          "type": "jsonb"
+        },
+        {
+          "name": "child_ref",
+          "type": "jsonb"
+        }
+      ],
+      "primary_key": [
+        "entity_id",
+        "key_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "entity_id",
+            "key_id"
+          ],
+          "references": {
+            "table": "properties",
+            "columns": [
+              "entity_id",
+              "key_id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "model_id"
+          ],
+          "references": {
+            "table": "models",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "derived_from": "properties.value and owning Entity.model_id",
+      "rebuildable": true,
+      "independent_writes": false,
+      "notes": [
+        "Exactly one index row per Link Property and no rows for non-Link Properties. The model_id is derived through the owning Entity. Preserve selector and endpoints exactly; do not resolve or normalize away unresolved references."
+      ]
+    },
+    {
+      "name": "live_models",
+      "role": "live_persistence_support",
+      "columns": [
+        {
+          "name": "model_id"
+        },
+        {
+          "name": "revision"
+        }
+      ],
+      "primary_key": [
+        "model_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "model_id"
+          ],
+          "references": {
+            "table": "models",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "live_requests",
+      "role": "live_persistence_support",
+      "columns": [
+        {
+          "name": "model_id"
+        },
+        {
+          "name": "request_id"
+        },
+        {
+          "name": "hash"
+        },
+        {
+          "name": "revision"
+        }
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "model_id"
+          ],
+          "references": {
+            "table": "live_models",
+            "columns": [
+              "model_id"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "PK and exact column types are not specified in the original diagram."
+      ]
+    }
+  ],
+  "link_semantics": {
+    "canonical_authority": "properties.value",
+    "property_type_ref": "link",
+    "identity": [
+      "owning Entity.id",
+      "owner-local Property.id"
+    ],
+    "selector_field": "link_type_ref",
+    "selector_vocabulary": "open",
+    "selector_modes": [
+      {
+        "mode": "canonical_topology_identity",
+        "condition": "link_type_ref starts with #",
+        "example": "#ABS:Runtime",
+        "resolution": "Resolve to a canonical topology Entity according to the pinned specification. Unresolved or incompatible references remain explicit.",
+        "meaning": "Hierarchy edge in the selected topology only; no implied dependency, ownership or other relation."
+      },
+      {
+        "mode": "literal_relation_name",
+        "condition": "link_type_ref does not start with #",
+        "examples": [
+          "dependency",
+          "ABS:Runtime:dependency"
+        ],
+        "resolution": "No topology identity resolution; preserve the literal selector exactly.",
+        "meaning": "Interpret via the explicitly selected Property Ruleset; no inferred specialization."
+      }
+    ],
+    "endpoint_orientation": "parent_ref -> child_ref",
+    "endpoint_kinds": [
+      "Entity",
+      "Property"
+    ],
+    "endpoint_resolution": {
+      "entity": "canonical Entity.id within the model closure",
+      "property_local": "bare Property.id only when field semantics explicitly define the owning Entity scope",
+      "property_cross_entity": {
+        "entity_ref": "canonical Entity.id",
+        "property_ref": "owner-local Property.id"
+      }
+    },
+    "link_placement_authority": "applicable pinned Link Ruleset; never infer owner from endpoint orientation",
+    "topology_storage": "No separate canonical topology edge table or topology type registry. Topology Entities remain in entities; hierarchy edges are Link Properties. Topology projections are derived from valid resolved # selectors."
+  },
+  "integrity_requirements": [
+    "The links projection must be generated from canonical Link Properties and refreshed atomically with canonical mutations or rebuilt from a consistent model revision.",
+    "links.model_id must equal the owning entities.model_id; the FK to models alone is insufficient to enforce this.",
+    "Link type, parent_ref and child_ref in links must match the corresponding canonical properties.value fields exactly.",
+    "Do not collapse distinct Link Properties with identical endpoints or relation labels.",
+    "All semantic type and Ruleset resolution uses the model-pinned immutable specification closure; dictionary refs are not global semantic authorities.",
+    "Round-trip import/export preserves canonical Entity identities, owner-local Property identities, full Property values, selector spelling and endpoint structures."
+  ],
+  "changes_from_original": [
+    "Replace topologies with a derived links index covering all Link Properties.",
+    "Remove topology_types.",
+    "Remove properties.is_topology.",
+    "Replace topology_type_id with open text link_type_ref.",
+    "Keep parent_ref and child_ref as JSONB."
+  ],
+  "implementation_notes": {
+    "verified_ddl": false,
+    "unspecified_types": "Columns with no type were not specified in the source diagram or prior correction; resolve against actual KE/CW persistence implementation.",
+    "assumptions": [
+      "Canonical Link value remains in properties.value; links is a rebuildable materialized index, not an independent write surface.",
+      "model_id is retained in links for efficient model-scoped lookups.",
+      "specification_sets blob FK names and entities semantic identity uniqueness are explicit proposed persistence conventions.",
+      "No existing database or repository was modified."
+    ]
+  }
+}
