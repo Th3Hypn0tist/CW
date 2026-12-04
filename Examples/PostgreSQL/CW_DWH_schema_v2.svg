@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1110" viewBox="0 0 1240 1110" role="img" aria-label="CW DWH relational database schema with versioned specification registries, canonical models, entities, properties and a derived link index">
+<title>CW / DWH — Database schema v2</title>
+<defs><marker id="cw-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8799ad"/></marker><marker id="cw-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#bc9ae9"/></marker></defs>
+<style>.title{font:700 29px sans-serif;fill:#edf3fa}.sub{font:15px monospace;fill:#9eb1c5}.head{font:700 19px monospace;fill:#a1e5eb}.field{font:15px monospace;fill:#d7e1ed}.key{fill:#ffc481}.note{font:13px monospace;fill:#9eb1c5}.box{fill:#1b2430;stroke:#50677d;stroke-width:1.5}.reg{fill:#172733;stroke:#6499bb;stroke-width:1.6}.canon{fill:#142e34;stroke:#49c7c7;stroke-width:2}.derived{fill:#292338;stroke:#bd9ce9;stroke-width:2}.edge{fill:none;stroke:#8799ad;stroke-width:1.7;stroke-linejoin:round;marker-end:url(#cw-arrow)}.bus{fill:none;stroke:#8799ad;stroke-width:1.6}.dedge{fill:none;stroke:#bc9ae9;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#cw-purple)}</style>
+<rect width="1240" height="1110" fill="#10151c"/><rect x="16" y="90" width="1208" height="890" rx="8" fill="#151c25" stroke="#344252"/>
+<text x="30" y="42" class="title">CW / DWH — Database schema v2</text>
+<text x="30" y="69" class="sub">PostgreSQL / schema: cw / version-scoped semantic registries</text>
+<text x="38" y="114" class="note">SPECIFICATION &amp; REGISTRIES</text>
+<text x="451" y="114" class="note">CANONICAL STORAGE</text>
+<text x="897" y="114" class="note">LIVE STATE &amp; INDEXES</text>
+<path class="edge" d="M346 181H450"/>
+<path class="edge" d="M615 244V300"/>
+<path class="edge" d="M28 326H48"/>
+<path class="edge" d="M28 506H48"/>
+<path class="edge" d="M28 650H48"/>
+<path class="edge" d="M28 815H48"/>
+<path class="edge" d="M346 344H391V506H450"/>
+<path class="edge" d="M346 508H378V719H450"/>
+<path class="edge" d="M346 650H412V760H450"/>
+<path class="edge" d="M197 567V592"/>
+<path class="edge" d="M197 730V763"/>
+<path class="edge" d="M615 410V460"/>
+<path class="edge" d="M615 590V660"/>
+<path class="edge" d="M780 347H890"/>
+<path class="edge" d="M1040 399V434"/>
+<path class="edge" d="M890 604H834V733H780"/>
+<path class="edge" d="M197 900V941H1040V902"/>
+<path class="bus" d="M450 225H28V815"/>
+<path class="dedge" d="M780 808H890"/>
+<text x="470" y="933" class="note">link_type_id</text>
+<g><rect x="48" y="133" width="298" height="96" rx="8" class="box"/>
+<text x="64" y="161" class="head">specification_artifacts</text>
+<text x="64" y="186" class="field"><tspan class="key">PK </tspan>git_blob_sha</text>
+<text x="64" y="208" class="field">content</text>
+</g>
+<g><rect x="450" y="133" width="330" height="111" rx="8" class="box"/>
+<text x="466" y="161" class="head">specification_sets</text>
+<text x="466" y="186" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="466" y="208" class="field">reference · manifest</text>
+<text x="466" y="230" class="field"><tspan class="key">FK </tspan>ccf / types / rulesets</text>
+</g>
+<g><rect x="48" y="278" width="298" height="155" rx="8" class="reg"/>
+<text x="64" y="306" class="head">node_types</text>
+<text x="64" y="331" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="64" y="353" class="field"><tspan class="key">FK </tspan>specification_set_id</text>
+<text x="64" y="375" class="field">ref · name</text>
+<text x="64" y="397" class="field">body JSONB</text>
+<text x="64" y="418" class="note">Inheritance · Required Links</text>
+</g>
+<g><rect x="48" y="459" width="298" height="108" rx="8" class="reg"/>
+<text x="64" y="487" class="head">property_types</text>
+<text x="64" y="512" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="64" y="534" class="field"><tspan class="key">FK </tspan>specification_set_id</text>
+<text x="64" y="556" class="field">ref</text>
+</g>
+<g><rect x="48" y="592" width="298" height="138" rx="8" class="reg"/>
+<text x="64" y="620" class="head">rulesets</text>
+<text x="64" y="645" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="64" y="667" class="field"><tspan class="key">FK </tspan>specification_set_id</text>
+<text x="64" y="689" class="field"><tspan class="key">FK </tspan>property_type_id</text>
+<text x="64" y="711" class="field">ref · body JSONB</text>
+</g>
+<g><rect x="48" y="763" width="298" height="137" rx="8" class="reg"/>
+<text x="64" y="791" class="head">link_types</text>
+<text x="64" y="816" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="64" y="838" class="field"><tspan class="key">FK </tspan>specification_set_id</text>
+<text x="64" y="860" class="field"><tspan class="key">FK </tspan>ruleset_id</text>
+<text x="64" y="882" class="field">ref</text>
+</g>
+<g><rect x="450" y="300" width="330" height="110" rx="8" class="canon"/>
+<text x="466" y="328" class="head">models</text>
+<text x="466" y="353" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="466" y="375" class="field"><tspan class="key">FK </tspan>specification_set_id</text>
+<text x="466" y="397" class="field">header · canonical_identity</text>
+</g>
+<g><rect x="450" y="460" width="330" height="130" rx="8" class="canon"/>
+<text x="466" y="488" class="head">entities</text>
+<text x="466" y="513" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="466" y="535" class="field"><tspan class="key">FK </tspan>model_id · node_type_id</text>
+<text x="466" y="557" class="field">address (#) · ordinal</text>
+<text x="466" y="579" class="field">body JSONB</text>
+</g>
+<g><rect x="450" y="660" width="330" height="240" rx="8" class="canon"/>
+<text x="466" y="688" class="head">properties</text>
+<text x="466" y="713" class="field"><tspan class="key">PK </tspan>entity_id + key_id</text>
+<text x="466" y="735" class="field"><tspan class="key">FK </tspan>entity_id · key_id</text>
+<text x="466" y="757" class="field"><tspan class="key">FK </tspan>property_type_id</text>
+<text x="466" y="779" class="field"><tspan class="key">FK </tspan>ruleset_id</text>
+<text x="466" y="801" class="field">ordinal</text>
+<text x="466" y="823" class="field">body JSONB</text>
+<text x="466" y="845" class="field">value JSONB</text>
+<text x="466" y="883" class="note" style="fill:#8ee9e6">Canonical Link value lives here.</text>
+</g>
+<path d="M466 861H764" stroke="#3a777a"/>
+<g><rect x="890" y="300" width="300" height="99" rx="8" class="box"/>
+<text x="906" y="328" class="head">live_models</text>
+<text x="906" y="353" class="field"><tspan class="key">PK/FK </tspan>model_id</text>
+<text x="906" y="375" class="field">revision</text>
+</g>
+<g><rect x="890" y="434" width="300" height="104" rx="8" class="box"/>
+<text x="906" y="462" class="head">live_requests</text>
+<text x="906" y="487" class="field"><tspan class="key">FK </tspan>model_id</text>
+<text x="906" y="509" class="field">request_id</text>
+<text x="906" y="531" class="field">hash · revision</text>
+</g>
+<g><rect x="890" y="562" width="300" height="86" rx="8" class="box"/>
+<text x="906" y="590" class="head">property_keys</text>
+<text x="906" y="615" class="field"><tspan class="key">PK </tspan>id</text>
+<text x="906" y="637" class="field">ref</text>
+</g>
+<g><rect x="890" y="691" width="300" height="211" rx="8" class="derived"/>
+<text x="906" y="719" class="head" style="fill:#dbc6ff">links</text>
+<text x="906" y="744" class="field"><tspan class="key">PK/FK </tspan>entity_id + key_id</text>
+<text x="906" y="766" class="field"><tspan class="key">FK </tspan>model_id (derived)</text>
+<text x="906" y="788" class="field"><tspan class="key">FK </tspan>link_type_id</text>
+<text x="906" y="810" class="field">parent_ref JSONB</text>
+<text x="906" y="832" class="field">child_ref JSONB</text>
+<text x="906" y="869" class="note" style="fill:#d5b9f5">Rebuildable · no direct writes</text>
+<text x="906" y="889" class="note">All canonical Link Properties</text>
+</g>
+<path d="M906 847H1174" stroke="#66547e"/>
+<text x="791" y="795" class="note" style="fill:#c4a4e9">derived</text>
+<rect x="16" y="996" width="1208" height="96" rx="8" fill="#151c25" stroke="#344252"/>
+<rect x="36" y="1015" width="16" height="16" rx="3" class="canon"/>
+<text x="63" y="1028" class="field">Canonical storage</text>
+<rect x="36" y="1041" width="16" height="16" rx="3" class="reg"/>
+<text x="63" y="1054" class="field">Specification registries</text>
+<rect x="335" y="1015" width="16" height="16" rx="3" class="derived"/>
+<text x="362" y="1028" class="field">Derived Link index</text>
+<rect x="335" y="1041" width="16" height="16" rx="3" class="box"/>
+<text x="362" y="1054" class="field">Persistence support</text>
+<text x="665" y="1028" class="field"><tspan class="key">PK </tspan>= primary key · FK = foreign key</text>
+<text x="665" y="1052" class="note">All semantic references are specification-scoped.</text>
+<text x="665" y="1074" class="note">Registry vocabulary is open, not SQL ENUM.</text>
+</svg>

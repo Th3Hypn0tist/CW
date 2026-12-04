@@ -1,17 +1,17 @@
 {
-  "name": "CW / DWH – Database schema",
+  "name": "CW / DWH – Database schema v2",
   "database_engine": "PostgreSQL",
   "schema": "cw",
   "artifact_kind": "logical_persistence_schema",
-  "status": "proposed_correction",
+  "status": "illustrative",
   "scope": "CW persistence schema for KnowledgeEngine development; not a new CW semantic specification or executable SQL migration.",
   "basis": {
-    "original": "User-provided CW / DWH database schema diagram, 2026-12-02",
+    "original": "User-provided CW_DWH_schema_v2.svg, 2026-12-04",
     "cw_development_branch": "fix/linter-pinned-spec-resolution",
-    "observed_git_tree_sha": "737e5722c76380fb795af918e3a970eff77af67e",
     "canonical_contract_format": "2.6.0",
     "dependency_rules": "4.4.0",
-    "node_types": "1.19.0"
+    "node_types": "1.19.0",
+    "observed_git_commit_sha": "737e5722c76380fb795af918e3a970eff77af67e"
   },
   "principle": "One model. Many topologies. No duplicate truth.",
   "tables": [
@@ -135,21 +135,51 @@
     },
     {
       "name": "node_types",
-      "role": "reference_dictionary",
+      "role": "specification_registry_projection",
       "columns": [
         {
           "name": "id"
         },
         {
+          "name": "specification_set_id"
+        },
+        {
           "name": "ref",
           "type": "text"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "body",
+          "type": "jsonb"
         }
       ],
       "primary_key": [
         "id"
       ],
       "notes": [
-        "Reference dictionary only; meaning resolves in the model-pinned specification set."
+        "Derived from the pinned immutable specification closure; never an independently editable semantic authority.",
+        "body preserves inheritance and Required Link definitions."
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "specification_set_id"
+          ],
+          "references": {
+            "table": "specification_sets",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "required_unique_keys": [
+        [
+          "specification_set_id",
+          "ref"
+        ]
       ]
     },
     {
@@ -244,10 +274,13 @@
     },
     {
       "name": "property_types",
-      "role": "reference_dictionary",
+      "role": "specification_registry_projection",
       "columns": [
         {
           "name": "id"
+        },
+        {
+          "name": "specification_set_id"
         },
         {
           "name": "ref",
@@ -258,7 +291,141 @@
         "id"
       ],
       "notes": [
-        "Reference dictionary only; meaning resolves in the model-pinned specification set."
+        "Derived from the pinned immutable specification closure; never an independently editable semantic authority."
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "specification_set_id"
+          ],
+          "references": {
+            "table": "specification_sets",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "required_unique_keys": [
+        [
+          "specification_set_id",
+          "ref"
+        ]
+      ]
+    },
+    {
+      "name": "rulesets",
+      "role": "specification_registry_projection",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "specification_set_id"
+        },
+        {
+          "name": "property_type_id"
+        },
+        {
+          "name": "ref",
+          "type": "text"
+        },
+        {
+          "name": "body",
+          "type": "jsonb"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "specification_set_id"
+          ],
+          "references": {
+            "table": "specification_sets",
+            "columns": [
+              "id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "property_type_id"
+          ],
+          "references": {
+            "table": "property_types",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "required_unique_keys": [
+        [
+          "specification_set_id",
+          "ref"
+        ]
+      ],
+      "notes": [
+        "Derived from the pinned specification closure. Property type must belong to the same set."
+      ]
+    },
+    {
+      "name": "link_types",
+      "role": "open_selector_dictionary",
+      "columns": [
+        {
+          "name": "id"
+        },
+        {
+          "name": "specification_set_id"
+        },
+        {
+          "name": "ruleset_id"
+        },
+        {
+          "name": "ref",
+          "type": "text"
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "specification_set_id"
+          ],
+          "references": {
+            "table": "specification_sets",
+            "columns": [
+              "id"
+            ]
+          }
+        },
+        {
+          "columns": [
+            "ruleset_id"
+          ],
+          "references": {
+            "table": "rulesets",
+            "columns": [
+              "id"
+            ]
+          }
+        }
+      ],
+      "required_unique_keys": [
+        [
+          "specification_set_id",
+          "ruleset_id",
+          "ref"
+        ]
+      ],
+      "notes": [
+        "Suggested physical uniqueness key. Dictionary entries preserve exact selector strings, including # topology references and arbitrary literal names. Generic RULESET_LINK does not require pre-registration or specification mutation; the dictionary is not a whitelist. Ruleset meaning derives only from the pinned closure. A # selector is resolved in the owning model, not in this dictionary."
       ]
     },
     {
@@ -275,8 +442,7 @@
           "name": "property_type_id"
         },
         {
-          "name": "ruleset_ref",
-          "type": "text"
+          "name": "ruleset_id"
         },
         {
           "name": "ordinal"
@@ -327,6 +493,17 @@
               "id"
             ]
           }
+        },
+        {
+          "columns": [
+            "ruleset_id"
+          ],
+          "references": {
+            "table": "rulesets",
+            "columns": [
+              "id"
+            ]
+          }
         }
       ],
       "semantic_identity": [
@@ -334,7 +511,8 @@
         "owner-local Property.id"
       ],
       "notes": [
-        "value contains authoritative canonical Property.value, including the complete Link value when property type is link. body preserves remaining fields without creating a competing authority."
+        "value contains authoritative canonical Property.value, including the complete Link value when property type is link. body preserves remaining fields without creating a competing authority.",
+        "ruleset_id preserves the exact canonical ruleset_ref via the pinned registry. Handling unresolved references in unlocked models is an implementation requirement; the diagram does not specify nullability or staging."
       ]
     },
     {
@@ -351,8 +529,7 @@
           "name": "model_id"
         },
         {
-          "name": "link_type_ref",
-          "type": "text"
+          "name": "link_type_id"
         },
         {
           "name": "parent_ref",
@@ -391,13 +568,24 @@
               "id"
             ]
           }
+        },
+        {
+          "columns": [
+            "link_type_id"
+          ],
+          "references": {
+            "table": "link_types",
+            "columns": [
+              "id"
+            ]
+          }
         }
       ],
-      "derived_from": "properties.value and owning Entity.model_id",
+      "derived_from": "properties.value, owning Entity.model_id and open selector dictionary",
       "rebuildable": true,
       "independent_writes": false,
       "notes": [
-        "Exactly one index row per Link Property and no rows for non-Link Properties. The model_id is derived through the owning Entity. Preserve selector and endpoints exactly; do not resolve or normalize away unresolved references."
+        "Exactly one index row per Link Property and none for non-Link Properties. model_id is derived through the owning Entity. link_type_id resolves to the exact canonical value.link_type_ref; the dictionary's ruleset_id must agree with the owning Property. Preserve unresolved endpoints and selectors without inventing semantics."
       ]
     },
     {
@@ -505,31 +693,35 @@
       }
     },
     "link_placement_authority": "applicable pinned Link Ruleset; never infer owner from endpoint orientation",
-    "topology_storage": "No separate canonical topology edge table or topology type registry. Topology Entities remain in entities; hierarchy edges are Link Properties. Topology projections are derived from valid resolved # selectors."
+    "topology_storage": "No separate canonical topology edge table or topology type registry. Topology Entities remain in entities; hierarchy edges are Link Properties. Topology projections are derived from valid resolved # selectors.",
+    "selector_storage": "Canonical properties.value.link_type_ref remains authoritative. Derived links.link_type_id references the open link_types dictionary scoped to specification_set_id and ruleset_id."
   },
   "integrity_requirements": [
     "The links projection must be generated from canonical Link Properties and refreshed atomically with canonical mutations or rebuilt from a consistent model revision.",
     "links.model_id must equal the owning entities.model_id; the FK to models alone is insufficient to enforce this.",
-    "Link type, parent_ref and child_ref in links must match the corresponding canonical properties.value fields exactly.",
     "Do not collapse distinct Link Properties with identical endpoints or relation labels.",
-    "All semantic type and Ruleset resolution uses the model-pinned immutable specification closure; dictionary refs are not global semantic authorities.",
-    "Round-trip import/export preserves canonical Entity identities, owner-local Property identities, full Property values, selector spelling and endpoint structures."
+    "Round-trip import/export preserves canonical Entity identities, owner-local Property identities, full Property values, selector spelling and endpoint structures.",
+    "The exact selector obtained via links.link_type_id, parent_ref and child_ref must match the canonical properties.value fields.",
+    "NodeTypes, Property Types, Rulesets and selector dictionary rows must match the owning model's pinned specification_set_id; independent single-column FKs alone do not ensure this.",
+    "A Property's ruleset_id must belong to its property_type_id; a Link dictionary row must match that Property's ruleset_id.",
+    "The specification-scoped link_types dictionary is open: arbitrary valid selectors under generic RULESET_LINK must not require a new specification set or pre-registration.",
+    "Unresolved references permitted by the applicable lifecycle must remain reconstructable; this diagram does not establish the nullable/staging mechanism."
   ],
   "changes_from_original": [
     "Replace topologies with a derived links index covering all Link Properties.",
-    "Remove topology_types.",
-    "Remove properties.is_topology.",
-    "Replace topology_type_id with open text link_type_ref.",
+    "Remove topology_types and properties.is_topology.",
+    "Add specification-set-scoped NodeTypes, Property Types and Rulesets registries.",
+    "Add open specification-scoped link_types dictionary; links references link_type_id.",
+    "Replace properties.ruleset_ref storage column with ruleset_id FK; preserve canonical ruleset_ref on round-trip.",
     "Keep parent_ref and child_ref as JSONB."
   ],
   "implementation_notes": {
     "verified_ddl": false,
-    "unspecified_types": "Columns with no type were not specified in the source diagram or prior correction; resolve against actual KE/CW persistence implementation.",
+    "unspecified_types": "Column types, nullability and enforcement mechanisms not shown in the source diagram are intentionally unspecified.",
     "assumptions": [
-      "Canonical Link value remains in properties.value; links is a rebuildable materialized index, not an independent write surface.",
-      "model_id is retained in links for efficient model-scoped lookups.",
-      "specification_sets blob FK names and entities semantic identity uniqueness are explicit proposed persistence conventions.",
-      "No existing database or repository was modified."
+      "Canonical Link value remains in properties.value; links is rebuildable and has no independent write surface.",
+      "Unique keys beyond the diagram, physical registry derivation and same-set integrity checks are suggested implementation constraints.",
+      "No executable DDL, nullability or migration policy is established by this illustration."
     ]
   }
 }
